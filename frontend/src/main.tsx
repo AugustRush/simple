@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import './index.css'
 import { applyTheme, readThemePreference, resolveTheme } from './lib/theme'
+import { applyChatFontSize, readChatFontSize } from './lib/chatFont'
 
 const root = document.getElementById('root')!
 
@@ -10,6 +11,11 @@ const root = document.getElementById('root')!
 // This used to set the attribute on `#root`, which no rule matches, so a
 // light-theme reader got one frame of the dark `:root` tokens on every reload.
 applyTheme(resolveTheme(readThemePreference()))
+
+// Same place, same reason: a custom property read by stylesheets that match
+// outside the React tree. Applying it after mount would let one frame of prose
+// render at the default size and then jump.
+applyChatFontSize(readChatFontSize())
 
 //: How the last interaction arrived: pointer or keyboard.
 //:

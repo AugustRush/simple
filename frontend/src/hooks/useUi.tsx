@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { parseRoute } from '../lib/route'
 import {
+  applyChatFontSize,
+  readChatFontSize,
+  type ChatFontSize,
+} from '../lib/chatFont'
+import {
   applyTheme,
   readThemePreference,
   resolveTheme,
@@ -40,6 +45,14 @@ export function useUi() {
   //: A clock for the two things on this page that are about the present moment
   //: rather than about the data: how long until the next run, and how long ago
   //: this was last refreshed. Neither can be read off the payload.
+  //: How big the conversation's prose is. Per browser, not per account: which
+  //: display you are reading on is a property of this machine.
+  const [chatFontSize, setChatFontSizeState] = useState<ChatFontSize>(readChatFontSize)
+  const setChatFontSize = useCallback((next: ChatFontSize) => {
+    setChatFontSizeState(next)
+    applyChatFontSize(next)
+  }, [])
+
   const [clock, setClock] = useState(() => Date.now())
 
   const [loadingView, setLoadingView] = useState(false)
@@ -121,5 +134,5 @@ export function useUi() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  return { clock, collapsed, commandDismissed, commandIndex, commandIndexPinned, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, searchOpen, setClock, setCollapsed, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setLoadingView, setPaletteQuery, setSearchOpen, chooseTheme, setThemeMode, setView, openPage, pluginPage, resolvedTheme, themeMode, view } as const
+  return { chatFontSize, clock, collapsed, commandDismissed, commandIndex, commandIndexPinned, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, searchOpen, setChatFontSize, setClock, setCollapsed, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setLoadingView, setPaletteQuery, setSearchOpen, chooseTheme, setThemeMode, setView, openPage, pluginPage, resolvedTheme, themeMode, view } as const
 }

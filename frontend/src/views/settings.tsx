@@ -4,6 +4,7 @@ import { useRef, useState } from 'react'
 import type { AppCtx } from '../app/AppCtx'
 import type { ProviderFieldSpec } from '../types'
 import { thinkingEffortOf } from '../lib/format'
+import { applyChatFontSize, CHAT_FONT_SIZES, type ChatFontSize } from '../lib/chatFont'
 import { CheckCircleFilled, DownloadOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   Affix,
@@ -16,6 +17,7 @@ import {
   InputNumber,
   Popconfirm,
   Row,
+  Segmented,
   Select,
   Skeleton,
   Space,
@@ -613,7 +615,7 @@ function ProvidersCard({
 }
 
 export function createSettingsView(ctx: AppCtx) {
-  const { activateProvider, applyToken, config, configText, feishuChats, loadFeishuChats, deleteProvider, form, handleSettingsFormChange, jsonStatus, loadingView, messageApi, providerBusy, providerFields, resetSettings, saveProvider, saveSettings, sendShortcut, setConfigText, setSendShortcut, setSettingsDirty, settingsDirty, notifyTesting, testNotification, importing, importArchive, settingsModelOptions, setTokenDraft, testProvider, thinkingEffortOptions, tokenDirty, tokenDraft } = ctx
+  const { activateProvider, applyToken, config, configText, feishuChats, loadFeishuChats, deleteProvider, form, handleSettingsFormChange, jsonStatus, loadingView, messageApi, providerBusy, providerFields, resetSettings, saveProvider, saveSettings, sendShortcut, chatFontSize, setChatFontSize, setConfigText, setSendShortcut, setSettingsDirty, settingsDirty, notifyTesting, testNotification, importing, importArchive, settingsModelOptions, setTokenDraft, testProvider, thinkingEffortOptions, tokenDirty, tokenDraft } = ctx
 
 
   // The save controls must survive a scroll: the page is longer than the
@@ -739,6 +741,28 @@ export function createSettingsView(ctx: AppCtx) {
                   { value: 'ctrl-enter', label: 'Ctrl/Cmd + Enter' },
                 ]}
                 className="settings-pref-control settings-pref-select"
+              />
+            </div>
+
+            {/* Reading size, stored per browser: 13px on a 27" display and 13px
+                on a laptop lid are not the same experience, and which one you
+                are on is a property of this machine, not of the account. */}
+            <div className="settings-pref">
+              <div className="settings-pref-copy">
+                <span className="settings-pref-name">对话字号</span>
+                <span className="settings-pref-desc">
+                  只影响对话里的正文，界面其它部分不跟着变。
+                </span>
+              </div>
+              <Segmented
+                value={chatFontSize}
+                onChange={value => {
+                  const next = Number(value) as ChatFontSize
+                  setChatFontSize(next)
+                  applyChatFontSize(next)
+                }}
+                options={CHAT_FONT_SIZES.map(size => ({ value: size, label: `${size}` }))}
+                className="settings-pref-control"
               />
             </div>
           </Card>

@@ -458,3 +458,79 @@ def test_the_board_is_a_page_and_the_bar_carries_the_glance() -> None:
     assert "Drawer" not in app.split("from 'antd'")[0]
     # Idle is a state, not an absence -- a strip that vanishes reads as broken.
     assert "is-idle" in panel
+
+
+def test_the_user_bubble_is_a_tint_not_a_fill() -> None:
+    """The user's own message used to be a violet gradient with white text, on
+    the argument that it needed a voice beside a grey page.
+
+    The argument was wrong in one way that only shows in a long conversation: it
+    made the thing you already know the loudest object on the screen. Your own
+    message is a receipt; the answer is what you came for, and it was the plain
+    one. The bubble is a tint now, and the speaker change is carried by shape.
+
+    The gradient had been written into three files (03, 09, 10) -- editing one
+    changed nothing, which is how this was found. So the guard is that it exists
+    nowhere, and that the colour lives in exactly one place.
+    """
+    for name in ("03-chat.css", "09-search-workspace.css", "10-secondary-glass.css"):
+        css = (STYLES / name).read_text(encoding="utf-8")
+        bubble_rules = [
+            block for block in css.split("}") if ".bubble-user" in block
+        ]
+        joined = "}".join(bubble_rules)
+        assert "linear-gradient(135deg" not in joined, f"{name} still paints the bubble"
+
+    tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
+    assert tokens.count("--user-bubble:") == 2, "one per theme, and no more"
+    # The assistant's side has no bubble at all -- it sits on the page.
+    chat = (STYLES / "03-chat.css").read_text(encoding="utf-8")
+    assistant = chat.split(".bubble-assistant {")[1][:300]
+    assert "var(--assistant-bubble)" in assistant
+    assert "border: none" in assistant
+
+
+def test_the_accent_is_blue_and_the_bubble_tint_follows_it() -> None:
+    """Violet read as decoration once the bubble stopped using it; blue reads as
+    interaction, which is what is left for the accent to mean."""
+    tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
+
+    assert "--accent: #a4c2f4" in tokens, "dark accent"
+    assert "--accent: #245bce" in tokens, "light accent"
+
+
+def test_the_chat_font_size_is_one_token_read_by_every_message_rule() -> None:
+    """The size had a copy in 03-chat.css and another in 09-search-workspace.css,
+    so changing the setting moved the token and left every message at 14px --
+    the same duplication as the bubble colour."""
+    tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
+    assert "--chat-font-size: 14px" in tokens
+
+    for name in ("03-chat.css", "09-search-workspace.css"):
+        css = (STYLES / name).read_text(encoding="utf-8")
+        assert "font-size: var(--chat-font-size)" in css, f"{name} does not read the token"
+
+    # And the setting applies it on `html`, not on `#root`: the token is read by
+    # stylesheets that match outside the React tree.
+    lib = (STYLES.parent / "lib" / "chatFont.ts").read_text(encoding="utf-8")
+    assert "document.documentElement.style.setProperty" in lib
+
+
+def test_the_conversation_column_folds_and_the_content_follows() -> None:
+    """A 232px column that a reader cannot fold away charges every screen for a
+    list they may not be looking at. Folded it is 48px -- an icon strip, not a
+    hidden feature."""
+    polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
+
+    assert "--sidebar-width: 232px" in polish
+    assert "--sidebar-width-collapsed: 48px" in polish
+    section = polish.split(".session-sidebar {")[1][:400]
+    assert "width: var(--sidebar-width)" in section
+    # Below 900px it gives up: a third of a narrow window is not a column.
+    assert "@media (max-width: 900px)" in polish
+
+    app = (STYLES.parent / "App.tsx").read_text(encoding="utf-8")
+    assert "renderSessionSidebar" in app
+    # The row carries the status in its accessible name: a dot is not read out.
+    sidebar = (STYLES.parent / "components" / "SessionSidebar.tsx").read_text(encoding="utf-8")
+    assert "aria-label={`${title}，${STATUS_LABELS" in sidebar

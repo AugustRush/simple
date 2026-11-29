@@ -330,23 +330,16 @@ html[data-theme='light'] .app-header {
   background: var(--primary-soft) !important;
 }
 
+/* Shape and padding only.
+ *
+ * The colour used to be here too, and in 03-chat.css, and in
+ * 09-search-workspace.css -- three copies of one violet gradient. Editing one of
+ * them changed nothing, which is how this was found. The colour now lives in
+ * 01-theme-tokens.css (--user-bubble) and nowhere else; this file owns the
+ * geometry, which is the part that is actually glass-layer business. */
 .bubble-user {
   padding: 12px 17px;
   border-radius: 20px 20px 6px 20px;
-  color: #ffffff;
-  /* The accent, with a soft shadow that lifts the bubble off the page. The
-   * shape and padding live here; the colour itself is set in 09-search-workspace
-   * and the gradient survives both. */
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
-  border-color: transparent;
-  box-shadow: 0 6px 20px rgba(108, 86, 240, 0.28);
-}
-
-html[data-theme='light'] .bubble-user {
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
-  border-color: transparent;
-  box-shadow: 0 6px 20px rgba(108, 86, 240, 0.22);
 }
 
 .bubble-user .markdown,

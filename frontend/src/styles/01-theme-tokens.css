@@ -49,6 +49,23 @@
   --primary: #e4e4e7;
   --primary-soft: rgba(228, 228, 231, 0.08);
   --primary-border: rgba(228, 228, 231, 0.26);
+  /* What a message you wrote looks like.
+   *
+   * The bubble used to be `--primary` -- a filled block in the accent colour.
+   * Measured against pi-web's chat, that is the single biggest visual
+   * difference: a solid slab of colour reads as a *card*, and a transcript of
+   * cards reads as a document with coloured boxes rather than as a
+   * conversation. pi-web tints the user's message and leaves the assistant's
+   * plain, and the eye then follows speaker changes without any colour shouting.
+   *
+   * A tint, not a fill: the text stays --text, so the contrast is the page's
+   * own (13.1:1 here) instead of dark-on-colour.
+   */
+  --user-bubble: #292929;
+  --user-bubble-border: rgba(255, 255, 255, 0.085);
+  /* The assistant's side has no bubble at all -- see 03-chat.css. This is the
+   * surface it sits on, kept as a token so a themed composition can move it. */
+  --assistant-bubble: transparent;
   /* The focus ring is not a border, and it must not use the border token.
    *
    * --primary-border is 26% white: fine as an edge between two surfaces, and
@@ -63,16 +80,39 @@
   --red-soft: rgba(240, 163, 163, 0.12);
   --amber: #d6c7a3;
   --amber-soft: rgba(214, 199, 163, 0.12);
-  /* The one colour in the app. Everything else is deliberately monochrome —
-   * the accent earns its visibility by being rare: the user's own words, the
-   * agent's mark, the send button, a link. A second saturated colour would
-   * dilute it, so there isn't one. */
-  --accent: #7c6cff;
-  --accent-strong: #6a59f2;
-  --accent-soft: rgba(124, 108, 255, 0.14);
-  --accent-contrast: #ffffff;
+  /* The one colour in the app. Everything else is deliberately monochrome --
+   * the accent earns its visibility by being rare: the agent's mark, the send
+   * button, a link. A second saturated colour would dilute it, so there is not
+   * one.
+   *
+   * Blue, not violet. Violet was chosen when the user's own message was a
+   * violet block and the accent had to carry "this is you"; with the bubble now
+   * a tint, the accent's remaining jobs are the send button, links and the
+   * agent's mark -- and violet reads as decoration there where blue reads as
+   * interaction. The pair is pi-web's own: #a4c2f4 on dark, #245bce on light,
+   * both of which keep white-on-accent at 4.5:1 or better. */
+  --accent: #a4c2f4;
+  --accent-strong: #c3d8fa;
+  --accent-soft: rgba(164, 194, 244, 0.14);
+  --accent-contrast: #182234;
   --shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  /* How big the conversation's prose is.
+   *
+   * One token, read by every element in a message, because a transcript with a
+   * 14px paragraph beside a 15px list item looks like a rendering bug rather
+   * than a preference. `lib/chatFont.ts` writes this from the setting; the
+   * default here is what an unconfigured install gets.
+   *
+   * The scale is deliberately small: 13 to 17 in one-pixel steps. A chat pane
+   * is read at arm's length and the useful range is narrow -- offering 12 or 20
+   * would be offering sizes nobody keeps. */
+  --chat-font-size: 14px;
+  /* Derived, so the code blocks and the metadata follow the prose instead of
+   * staying at one size while the body moves. */
+  --chat-font-size-code: calc(var(--chat-font-size) - 1px);
+  --chat-font-size-meta: calc(var(--chat-font-size) - 2px);
 }
 
 html[data-theme='light'] {
@@ -93,6 +133,12 @@ html[data-theme='light'] {
   --primary: #27272a;
   --primary-soft: rgba(39, 39, 42, 0.065);
   --primary-border: rgba(39, 39, 42, 0.22);
+  /* See the dark theme's note. #eff6ff is pi-web's own light tint; the border
+   * is the accent at 20%, which is what keeps the tint from looking like a
+   * disabled state. */
+  --user-bubble: #eff6ff;
+  --user-bubble-border: rgba(36, 91, 206, 0.18);
+  --assistant-bubble: transparent;
   /* See the dark theme's note: 22% black measured 2.3:1 as a focus ring. */
   --focus-ring: #3f3f46;
   --green: #52525b;
@@ -103,9 +149,11 @@ html[data-theme='light'] {
   --red-soft: rgba(143, 79, 79, 0.1);
   --amber: #806f4b;
   --amber-soft: rgba(128, 111, 75, 0.1);
-  --accent: #6c56f0;
-  --accent-strong: #5a43dd;
-  --accent-soft: rgba(108, 86, 240, 0.1);
+  /* See the dark theme's note: pi-web's light pair, where the accent is the
+   * darker of the two so that white text on it still clears 4.5:1. */
+  --accent: #245bce;
+  --accent-strong: #1d4ed8;
+  --accent-soft: rgba(36, 91, 206, 0.1);
   --accent-contrast: #ffffff;
   --shadow: 0 14px 34px rgba(39, 39, 42, 0.1);
   --shadow-soft: 0 1px 2px rgba(39, 39, 42, 0.06);

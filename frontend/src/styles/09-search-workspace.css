@@ -564,7 +564,10 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
 .bubble {
   padding: 0;
   border-radius: 0;
-  font-size: 14px;
+  /* The token, not 14px. This rule was a second copy of the size, so changing
+   * the setting moved the token and left every message at 14 -- the same
+   * duplication that made the bubble colour need three edits. */
+  font-size: var(--chat-font-size);
   line-height: 1.75;
 }
 
@@ -574,23 +577,24 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
   border: 0;
 }
 
+/* The user's bubble used to be a violet gradient with white text, on the
+ * argument that "the user's own words carry the app's one accent" -- a grey chip
+ * beside a grey page had no voice.
+ *
+ * The argument was wrong in one way that only shows when you read a long
+ * conversation: it made the *thing you already know* the loudest object on the
+ * screen. Your own message is a receipt, not the content; the answer is what
+ * you came for, and it was the plain one. Measured against pi-web's chat, this
+ * single rule accounted for most of the difference in how the two pages feel.
+ *
+ * So the bubble is a tint (--user-bubble, defined in 01-theme-tokens.css) with
+ * the page's own text colour, and the speaker change is carried by shape and
+ * position -- inset from the right, tight bottom-right corner -- instead of by
+ * saturation. Geometry below only; the colours live with the other tokens.
+ */
 .bubble-user {
   padding: 11px 16px;
-  border: 1px solid transparent;
   border-radius: 18px 18px 5px 18px;
-  color: #ffffff;
-  /* The user's own words carry the app's one accent. A grey chip next to a
-   * grey page had no voice: in a list of two bubble shapes the eye could not
-   * tell "me" from "it" without reading the author line. Violet reads as
-   * intentional colour rather than as a highlight, and it keeps white text at
-   * 5.0:1 (dark) / 5.5:1 (light). */
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
-}
-
-html[data-theme='light'] .bubble-user {
-  color: #ffffff;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
-  border-color: transparent;
 }
 
 .bubble-user .markdown,
@@ -601,13 +605,15 @@ html[data-theme='light'] .bubble-user {
   color: inherit;
 }
 
+/* These three were written for white-on-violet. On a tint they are invisible,
+ * so they read the page's own tokens like every other inline element. */
 .bubble-user .markdown code {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.2);
+  color: var(--text);
+  background: var(--surface-hover);
 }
 
 .bubble-user .markdown a {
-  color: #ffffff;
+  color: var(--accent-strong);
 }
 
 .bubble-assistant .markdown code {

@@ -5,6 +5,7 @@
  * renderers. Handing them one typed object keeps that boundary explicit and
  * keeps the views from growing a second source of truth.
  */
+import type { ChatFontSize } from '../lib/chatFont'
 import type { ChangeEvent, ClipboardEvent, Dispatch, DragEvent, MutableRefObject, KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, SetStateAction } from 'react'
 import type { FormInstance } from 'antd'
 import type { TextAreaRef } from 'antd/es/input/TextArea'
@@ -165,6 +166,10 @@ export interface AppCtx {
   setExtensionsTab: Dispatch<SetStateAction<"plugins" | "skills">>
   schedules: ScheduleInfo[]
   attentionRuns: AttentionRun[]
+  collapsed: boolean
+  setCollapsed: (next: boolean) => void
+  chatFontSize: ChatFontSize
+  setChatFontSize: (next: ChatFontSize) => void
   clock: number
   openScheduleDetails: (task: ScheduleInfo, runId?: string | undefined) => void
   acknowledgeScheduleRun: (taskId: string, runId: string) => Promise<void>

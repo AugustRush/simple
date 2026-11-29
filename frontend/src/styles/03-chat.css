@@ -332,24 +332,44 @@ kbd {
   padding: 12px 15px;
   border-radius: 12px;
   line-height: 1.65;
-  font-size: 14px;
+  /* The one place a message's size is decided. Every element inside inherits
+   * it, so a list item cannot end up a different size from the paragraph above
+   * it -- which is what happens when each partial sets its own 14px. */
+  font-size: var(--chat-font-size);
   word-break: break-word;
 }
 
+/* ── the two speakers look different on purpose ─────────────────────────────
+ * What you wrote: a tinted bubble, inset from the right, capped at 85% so it
+ * never spans the column. What the agent answered: no bubble at all -- it sits
+ * directly on the page at full reading width, because it is the thing you came
+ * to read.
+ *
+ * The bubble used to be a filled block in the accent colour. Measured against
+ * pi-web's chat, that is the biggest visual difference: a solid slab reads as a
+ * *card*, and a transcript of cards reads as a document with coloured boxes
+ * rather than as a conversation. A tint keeps the speaker change legible
+ * without any colour shouting, and leaves the assistant's prose on the page
+ * instead of inside another box.
+ */
 .bubble-user {
-  background: var(--primary);
-  color: #111113;
-  box-shadow: 0 10px 24px rgba(0,0,0,.16);
+  max-width: 85%;
+  background: var(--user-bubble);
+  border: 1px solid var(--user-bubble-border);
+  color: var(--text);
+  /* The corner nearest the speaker is the tight one -- the shape points at who
+   * said it. */
   border-bottom-right-radius: 5px;
 }
 
 .bubble-assistant {
   color: var(--text);
-  background: var(--surface-raised);
-  backdrop-filter: blur(18px) saturate(115%);
-  -webkit-backdrop-filter: blur(18px) saturate(115%);
-  border: 1px solid var(--border);
-  border-bottom-left-radius: 5px;
+  background: var(--assistant-bubble);
+  border: none;
+  padding-inline: 0;
+  /* The assistant's text is the reading surface, so it gets the full column;
+   * the user's bubble is inset from it. */
+  max-width: 100%;
 }
 
 .message-actions {
@@ -427,9 +447,12 @@ kbd {
   font-size: 0.9em;
 }
 
+/* The user's bubble is a tint now, not a fill, so its inline code is the page's
+ * inline code -- the white-on-white rule this replaces was written for a dark
+ * slab and would have been invisible here. */
 .bubble-user .markdown code {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.18);
+  color: var(--text);
+  background: var(--surface-hover);
 }
 
 .markdown a {
@@ -438,8 +461,9 @@ kbd {
   border-bottom: 1px solid currentColor;
 }
 
+/* Was white, for a violet fill. On a tint it reads like a hole. */
 .bubble-user .markdown a {
-  color: #fff;
+  color: var(--accent-strong);
 }
 
 .code-block {
