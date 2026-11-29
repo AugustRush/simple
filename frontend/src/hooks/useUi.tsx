@@ -57,8 +57,6 @@ export function useUi() {
 
   const [loadingView, setLoadingView] = useState(false)
 
-  const [collapsed, setCollapsed] = useState(() => window.innerWidth <= 768)
-
   const [searchOpen, setSearchOpen] = useState(false)
 
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false)
@@ -116,23 +114,6 @@ export function useUi() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  useEffect(() => {
-    // Follow the breakpoint, not every resize: crossing 768px flips the sidebar
-    // either way, while a resize that stays on one side leaves the reader's own
-    // choice alone. The old listener only ever collapsed, so widening a window --
-    // or rotating a tablet -- left the sidebar closed until it was reopened by
-    // hand, and with it went the theme and settings entries: the collapsed sider
-    // is a zero-width one, not an icon rail.
-    let narrow = window.innerWidth <= 768
-    const onResize = () => {
-      const next = window.innerWidth <= 768
-      if (next === narrow) return
-      narrow = next
-      setCollapsed(next)
-    }
-    window.addEventListener('resize', onResize)
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
 
-  return { chatFontSize, clock, collapsed, commandDismissed, commandIndex, commandIndexPinned, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, searchOpen, setChatFontSize, setClock, setCollapsed, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setLoadingView, setPaletteQuery, setSearchOpen, chooseTheme, setThemeMode, setView, openPage, pluginPage, resolvedTheme, themeMode, view } as const
+  return { chatFontSize, clock, commandDismissed, commandIndex, commandIndexPinned, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, searchOpen, setChatFontSize, setClock, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setLoadingView, setPaletteQuery, setSearchOpen, chooseTheme, setThemeMode, setView, openPage, pluginPage, resolvedTheme, themeMode, view } as const
 }

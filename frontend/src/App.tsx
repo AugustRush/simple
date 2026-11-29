@@ -11,7 +11,6 @@ import type { AppCtx } from './app/AppCtx'
 import { renderHome } from './views/home'
 import { renderBoardPage } from './views/board'
 import { renderStatusPanel } from './views/status_panel'
-import { renderSessionSidebar } from './components/SessionSidebar'
 import { renderPluginPage } from './views/plugin_page'
 import { renderMemory } from './views/memory'
 import { renderSchedules } from './views/automation'
@@ -57,7 +56,7 @@ function App() {
 
   const shell = useShell({ ...ui, ...conversations, ...extensions, ...settings, ...automation })
 
-  const { chatFontSize, setChatFontSize, collapsed, setCollapsed, clock, commandIndex, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setPaletteQuery, chooseTheme, resolvedTheme, themeMode, view, pluginPage, openPage } = ui
+  const { chatFontSize, setChatFontSize, clock, commandIndex, commandItemRefs, commandPaletteOpen, loadingView, paletteQuery, setCommandDismissed, setCommandIndex, setCommandIndexPinned, setCommandPaletteOpen, setPaletteQuery, chooseTheme, resolvedTheme, themeMode, view, pluginPage, openPage } = ui
 
   const { api, contextHolder, messageApi, token } = apiClient
 
@@ -92,8 +91,6 @@ function App() {
   const ctx: AppCtx = {
     chatFontSize,
     setChatFontSize,
-    collapsed,
-    setCollapsed,
     ...memory,
     ...usage,
     navigateTo,
@@ -518,14 +515,7 @@ function App() {
             </Dropdown>
           </div>
         </Header>
-        {/* The conversations, beside the page rather than in a drawer: switching
-            threads is the most frequent thing a person does here, and it was two
-            clicks every time. Navigation entries stay in the top bar -- that is
-            what the "one bar, not a column" decision was actually about. */}
-        <div className="app-body">
-          {renderSessionSidebar(ctx)}
-          <Content className="app-content">{renderCurrentView()}</Content>
-        </div>
+        <Content className="app-content">{renderCurrentView()}</Content>
       </Layout>
 
       {/* No mask: the panel is a control you keep open while working, not a modal

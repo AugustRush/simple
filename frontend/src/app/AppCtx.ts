@@ -166,8 +166,6 @@ export interface AppCtx {
   setExtensionsTab: Dispatch<SetStateAction<"plugins" | "skills">>
   schedules: ScheduleInfo[]
   attentionRuns: AttentionRun[]
-  collapsed: boolean
-  setCollapsed: (next: boolean) => void
   chatFontSize: ChatFontSize
   setChatFontSize: (next: ChatFontSize) => void
   clock: number

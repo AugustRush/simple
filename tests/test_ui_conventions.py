@@ -514,23 +514,3 @@ def test_the_chat_font_size_is_one_token_read_by_every_message_rule() -> None:
     # stylesheets that match outside the React tree.
     lib = (STYLES.parent / "lib" / "chatFont.ts").read_text(encoding="utf-8")
     assert "document.documentElement.style.setProperty" in lib
-
-
-def test_the_conversation_column_folds_and_the_content_follows() -> None:
-    """A 232px column that a reader cannot fold away charges every screen for a
-    list they may not be looking at. Folded it is 48px -- an icon strip, not a
-    hidden feature."""
-    polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
-
-    assert "--sidebar-width: 232px" in polish
-    assert "--sidebar-width-collapsed: 48px" in polish
-    section = polish.split(".session-sidebar {")[1][:400]
-    assert "width: var(--sidebar-width)" in section
-    # Below 900px it gives up: a third of a narrow window is not a column.
-    assert "@media (max-width: 900px)" in polish
-
-    app = (STYLES.parent / "App.tsx").read_text(encoding="utf-8")
-    assert "renderSessionSidebar" in app
-    # The row carries the status in its accessible name: a dot is not read out.
-    sidebar = (STYLES.parent / "components" / "SessionSidebar.tsx").read_text(encoding="utf-8")
-    assert "aria-label={`${title}，${STATUS_LABELS" in sidebar
