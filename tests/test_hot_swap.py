@@ -259,3 +259,101 @@ def test_a_reloaded_plugin_that_stops_providing_removes_its_service(tmp_path) ->
     assert "greeting" not in mapping, (
         "the service the previous version provided must not survive the reload"
     )
+
+
+# ── the two doors a replacement can come through ────────────────────────────
+#
+# `load(replace=True)` is one: the caller names the plugin. `provide(replace=True)`
+# is the other: a plugin writes a name and does not say what it is replacing. The
+# second had no cascade at all -- the registry took the new value, the reader kept
+# the old object, and nothing failed.
+
+
+class _Provider:
+    name = "provider"
+
+    def __init__(self, value):
+        self.value = value
+
+    def setup(self, ctx):
+        ctx.provide("thing", self.value)
+
+
+class _Reader:
+    name = "reader"
+    inject = ("thing",)
+
+    def setup(self, ctx):
+        self.seen = ctx.get("thing")
+
+
+class _SilentReplacement:
+    """Replaces a service without naming the plugin that provided it."""
+
+    name = "silent"
+    inject = ()
+
+    def setup(self, ctx):
+        ctx.provide("thing", "NEW", replace=True)
+
+
+def test_a_service_replaced_directly_reaches_its_readers() -> None:
+    """The bug this guards: `provide(replace=True)` left every reader holding the
+    old object.
+
+    Measured before the fix: registry said 'NEW', the reader's captured value was
+    still 'OLD', and nothing raised. That is the shape of bug that survives to
+    production, because the code that replaced the service looks correct.
+    """
+    host = PluginHost()
+    host.load(_Provider("OLD"))
+    reader = _Reader()
+    host.load(reader)
+    assert reader.seen == "OLD"
+
+    host.load(_SilentReplacement())
+
+    assert host.services.get("thing") == "NEW"
+    assert "reader" in host.loaded(), "the reader must be re-loaded, not dropped"
+    assert host.installs["reader"].plugin.seen == "NEW", "the reader kept the old value"
+
+
+def test_a_planned_replacement_does_not_reload_its_dependents_twice() -> None:
+    """`load(replace=True)` already captures and restores the dependents.
+
+    The registry's hook fires during that restore too, so without the guard the
+    cascade would run a second time -- every dependent's setup paid for twice, and
+    two generations of one plugin alive at once. Counted rather than asserted on
+    state, because the state ends up correct either way.
+    """
+    host = PluginHost()
+    host.load(_Provider("OLD"))
+    setups: list[str] = []
+
+    class Counting(_Reader):
+        def setup(self, ctx):
+            setups.append("reader")
+            super().setup(ctx)
+
+    host.load(Counting())
+    setups.clear()
+
+    host.load(_Provider("NEW"), replace=True)
+
+    assert setups == ["reader"], f"the dependent ran {len(setups)} times"
+
+
+def test_replacing_a_service_nobody_claims_is_not_an_error() -> None:
+    """A composition may provide a name itself, outside the plugin tree.
+
+    There is no dependent to restore and no owner to name, which is "nothing to
+    do", not a failure -- and it must not raise through the caller's ``provide``,
+    which is usually inside another plugin's setup.
+    """
+    host = PluginHost()
+    host.services.provide("loose", "OLD")
+
+    host.load(_SilentReplacement())
+
+    assert host.services.get("thing") == "NEW"
+    assert host.loaded() == ("silent",)

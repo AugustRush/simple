@@ -1489,6 +1489,80 @@ class PluginCatalog:
             return self._services.get(name)  # raises MissingServiceError
         return self._services.get(name, default)
 
+    def replace_plugin(
+        self,
+        plugin: Any,
+        *,
+        provenance: Provenance | None = None,
+    ) -> Any:
+        """Swap the plugin currently providing the same services for this one.
+
+        The front door ``mount`` was missing. ``PluginHost.load(replace=True)`` has
+        done the hard part for a while -- capture the dependents, unload the
+        incumbent, re-load them against the new provider, leave anything still
+        unsatisfied *pending* rather than silently gone. What was absent is a way to
+        reach it from here: ``mount`` called ``host.load(plugin)`` with no ``replace``,
+        so a swap through the catalog was refused as a duplicate name, and the only
+        alternatives were the whole-tree ``reload`` (seconds, and every other plugin
+        pays for it) or reaching into ``_host`` (breaks on any stand-in for this
+        class).
+
+        The name comes from the *replacement*, not from a parameter: a plugin's
+        ``name`` is its identity, and asking the caller to state it twice is a way for
+        the two to disagree. A replacement whose name is not currently loaded is
+        loaded fresh -- that is what "replace something that is not there" means, and
+        refusing it would make the method fail exactly when a composition is being
+        assembled.
+
+        Returns the install. Raises nothing for the ordinary case: a replacement that
+        cannot satisfy its dependents leaves them pending, which
+        :meth:`pending_report` shows -- the same contract ``load`` already has.
+        """
+        name = getattr(plugin, "name", None)
+        if not isinstance(name, str) or not name:
+            raise ValueError(
+                f"{type(plugin).__name__} has no 'name'; a replacement must be "
+                "identifiable to be swapped in"
+            )
+        # Through the same adapter discovery uses.  A bare plugin object would load
+        # and run, and then the catalog's own table would never learn about it --
+        # measured: `replace_plugin(evolution_plugin)` left `_plugins` without an
+        # entry, so the plugin was live in the host and invisible to every reader of
+        # the catalog.  The adapter is what writes that table (from its ``setup``, so
+        # the entry unwinds with the scope like every other registration).
+        adapter = self._adapt_for_replacement(name, plugin)
+        install = self._host.load(adapter, replace=name in self._host.installs)
+        if provenance is not None:
+            self._provenance[name] = provenance
+        return install
+
+    def _adapt_for_replacement(self, name: str, plugin: Any) -> Any:
+        """Wrap *plugin* the way discovery would, reusing what the catalog knows.
+
+        The metadata and directory come from the install being replaced when it is
+        one of ours -- a replacement is the same plugin's new implementation, so its
+        manifest is still the authority on what it contributes declaratively.  A
+        plugin the catalog has never seen (a test double, a caller mounting its own)
+        gets the defaults the adapter already documents for "nobody said".
+        """
+        existing = self._plugins.get(name)
+        meta: PluginMeta = (
+            existing[1] if existing is not None and len(existing) > 1 else None
+        ) or PluginMeta(name=name)
+        plugin_dir = getattr(meta, "path", None)
+        if plugin_dir is None:
+            # A plugin mounted without files has no declarative assets to read, and an
+            # empty directory is the honest answer -- the adapter reads the manifest
+            # from it, and finding nothing there is the correct outcome.
+            plugin_dir = self._builtin_dir if self._builtin_dir else Path(".")
+        return _CatalogPlugin(
+            catalog=self,
+            name=name,
+            plugin=plugin,
+            meta=meta,
+            plugin_dir=plugin_dir,
+        )
+
     def mount(self, plugin: Any, *, provenance: Provenance | None = None) -> Any:
         """Mount a plugin the catalog did not discover, and return its install.
 

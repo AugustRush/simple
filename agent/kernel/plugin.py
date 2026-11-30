@@ -187,6 +187,15 @@ class PluginHost:
         self._async_disposals: dict[
             str, list[list[Callable[[], Awaitable[None]]]]
         ] = {}
+        #: Install the host is currently replacing.  Set around the ``load(replace=True)``
+        #: call so the replacement's own ``provide`` is not mistaken for a stray one:
+        #: the cascade it would trigger is the one ``load`` is already performing, and
+        #: running both reloads every dependent twice.
+        self._replacing: Optional[str] = None
+        # The registry announces a replacement; the host decides what it means.  This
+        # is the whole of the wiring -- the dependency graph stays here, and the
+        # registry stays a dictionary with an owner.
+        self.services.on_replace = self._service_replaced
 
     # -- introspection -------------------------------------------------------
 
@@ -300,7 +309,8 @@ class PluginHost:
                 f"identifiable to be looked up, unloaded, or depended on"
             )
         dependents: list[Install] = []
-        if name in self._installs or name in self._pending:
+        replacing = name in self._installs or name in self._pending
+        if replacing:
             if not replace:
                 raise ValueError(f"plugin {name!r} is already loaded")
             dependents = self._capture_dependents(name)
@@ -329,7 +339,18 @@ class PluginHost:
             if owner is not None:
                 owner.children.append(name)
 
-        if self._activate(install) and install.provided:
+        # Claim the replacement for the duration of ``setup`` and the restore below,
+        # so the registry's replacement hook does not also reload the dependents this
+        # call is already restoring.  ``try/finally`` because a failing setup must not
+        # leave the flag set for every later ``provide`` in the process.
+        if replacing:
+            self._replacing = name
+        try:
+            activated = self._activate(install)
+        finally:
+            if replacing:
+                self._replacing = None
+        if activated and install.provided:
             # Only a plugin that just *provided* something can have unblocked a
             # waiter.  Re-checking after every load would activate a plugin the
             # moment any unrelated plugin appeared.
@@ -653,6 +674,89 @@ class PluginHost:
         # empty, and a failure list that outlived it would describe a tree that is gone.
         for name in list(self._failed):
             self.unload(name)
+
+    def _service_replaced(self, name: str, previous: Any, value: Any) -> None:
+        """React to a service whose value changed underneath its readers.
+
+        Called by the registry *after* the write, so ``self.services.get(name)`` is
+        already the new object.  Two cases, and the difference is whether a plugin
+        owns the change:
+
+        **Inside a replacement** (``self._replacing`` is set).  ``load(replace=True)``
+        has already captured the dependents, unloaded the incumbent and will re-load
+        them; this notification is the *same* act seen from the registry's side.  Doing
+        anything here would reload every dependent twice -- once from the cascade and
+        once from this hook -- so it does nothing.  The flag is what makes that
+        distinction explicit rather than inferring it from "who is on the stack".
+
+        **Outside a replacement** (a bare ``ctx.provide(..., replace=True)``).  Nobody
+        planned for the readers, so they are holding the old object and cannot tell.
+        The dependents are re-loaded here: the same capture-and-restore ``load``
+        performs, reached through the other door.
+
+        Why re-load and not patch in place
+        ----------------------------------
+        A plugin's ``setup`` decides what it registers *from* the value it reads, so
+        "give it the new object" is not a thing that can be done to a plugin that has
+        already run -- the only correct action is to run it again against the new
+        value.  That is also why this cannot be a warning: a warning leaves the stale
+        reader in place, which is the bug this hook exists to remove.
+        """
+        if self._replacing is not None:
+            return
+        owners = [
+            plugin_name
+            for plugin_name, install in self._installs.items()
+            if not install.unloaded and name in install.provided_names
+        ]
+        if not owners:
+            # Nobody in the tree claims this name, so nobody can be stale through the
+            # plugin protocol.  A reader that took the value some other way (the
+            # composition's own ``components`` dict) is out of scope here and is the
+            # reason `replace_plugin` exists as the front door.
+            return
+        dependents: list[Install] = []
+        for owner in owners:
+            for dependent in self._capture_dependents(owner):
+                if dependent not in dependents:
+                    dependents.append(dependent)
+        if not dependents:
+            return
+        logger.info(
+            "service %r was replaced directly; re-loading %d dependent(s): %s",
+            name,
+            len(dependents),
+            ", ".join(install.name for install in dependents),
+        )
+        # Unload then load, in that order for the whole set: a dependent still in the
+        # tree is one that has already *run* its ``setup`` against the old value, so
+        # "load it again" would be refused as a duplicate -- and re-running setup
+        # without disposing the previous one would leave its registrations behind.
+        # The unload is also what makes the reload reversible: each dependent's scope
+        # is disposed the same way an explicit unload would dispose it.
+        for dependent in dependents:
+            if dependent.name in self._installs or dependent.name in self._pending:
+                try:
+                    self.unload(dependent.name)
+                except Exception:
+                    logger.exception(
+                        "could not unload %r before re-loading it", dependent.name
+                    )
+        for dependent in dependents:
+            if dependent.name in self._installs or dependent.name in self._pending:
+                continue
+            try:
+                self.load(dependent.plugin, parent=dependent.parent)
+            except Exception:
+                # A dependent that cannot come back is a broken composition, and the
+                # failure has to be visible rather than swallowed -- but it must not
+                # escape through ``provide``, which is called from inside another
+                # plugin's setup where an exception reads as *that* plugin's fault.
+                logger.exception(
+                    "could not re-load %r after service %r was replaced",
+                    dependent.name,
+                    name,
+                )
 
     def _provides(self, name: str) -> set[str]:
         """Service names the install called ``name`` currently provides."""

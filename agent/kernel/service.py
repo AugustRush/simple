@@ -278,13 +278,35 @@ class ServiceRegistry:
 
     Cheap on purpose: most callers want a dictionary with an owner, and the
     ones that need a dependency graph are not in this codebase yet.
+
+    Why there is a replacement hook and no dependency graph here
+    ------------------------------------------------------------
+    Replacing a value that somebody else already read is the one dangerous thing
+    this class can do, and it cannot detect it on its own: "who injects ``ltm_store``"
+    is a fact about *plugins*, and plugins are the host's business. So the registry
+    does the only part it can -- **announce the replacement** -- and the host
+    answers what to do about it. The alternative, teaching the registry about
+    ``inject``, would put the dependency graph in two places.
+
+    Before this hook, ``provide(name, value, replace=True)`` silently left every
+    reader holding the old object: the registry said the new value, the plugin
+    said the old one, and nothing failed. That is the shape of bug that survives
+    to production because the code looks right.
     """
 
-    __slots__ = ("_services", "_open_scopes")
+    __slots__ = ("_services", "_open_scopes", "_on_replace")
 
     def __init__(self, initial: Optional[Mapping[str, Any]] = None) -> None:
         self._services: dict[str, Any] = dict(initial) if initial else {}
         self._open_scopes: list[ServiceScope] = []
+        #: ``(name, old, new) -> None``, called *after* a replacement lands.
+        #:
+        #: Not called for a first ``provide``: nothing held the previous value, so
+        #: there is nothing to be stale.  Not called from a scope's undo either --
+        #: restoring what a scope replaced is the same act as the original
+        #: ``provide`` and announces itself the same way, which is what keeps a
+        #: reload's rollback from skipping the cascade.
+        self._on_replace: Optional[Callable[[str, Any, Any], None]] = None
 
     @classmethod
     def adopt(cls, storage: dict[str, Any]) -> "ServiceRegistry":
@@ -332,13 +354,33 @@ class ServiceRegistry:
         Refuses to overwrite unless *replace* is set: two providers claiming
         one name is a configuration error, and the second one winning silently
         is how a mismatch survives to production.
+
+        A replacement notifies :attr:`on_replace`, because a reader that already
+        holds the old object cannot find out any other way.
         """
         if name in self._services and not replace:
             raise ValueError(
                 f"service {name!r} is already provided; "
                 "pass replace=True to overwrite it"
             )
+        had_value = name in self._services
+        previous = self._services.get(name)
         self._services[name] = value
+        if had_value and self._on_replace is not None:
+            self._on_replace(name, previous, value)
+
+    @property
+    def on_replace(self) -> Optional[Callable[[str, Any, Any], None]]:
+        """The replacement hook, or ``None``.
+
+        A property rather than a plain attribute so the ``__slots__`` list stays
+        the two things the class actually stores.
+        """
+        return self._on_replace
+
+    @on_replace.setter
+    def on_replace(self, hook: Optional[Callable[[str, Any, Any], None]]) -> None:
+        self._on_replace = hook
 
     def _capture_previous(self, name: str) -> Callable[[], None]:
         """Build the reverse of a :meth:`provide` call.
