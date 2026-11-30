@@ -1,11 +1,4 @@
-/* Conversation restraint, desktop shell, tool-trace modal and inline media. */
 
-/* Conversation restraint: content first, chrome second. */
-.app-sider,
-.app-main {
-  border-radius: 22px;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
-}
 
 .bubble-user {
   box-shadow: none;
@@ -28,37 +21,7 @@
 
 .message-row-assistant .message-copy {
   margin-top: 8px;
-}
-
-@media (max-width: 768px) {
-  .app-sider,
-  .app-main {
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
-/* The conversation pane should read as open workspace content rather than a
- * second card inside the shell. Keep the sidebar's card treatment, but let
- * the right-hand area share the page background with no large corner radius.
- */
-.app-main {
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-html[data-theme='light'] .app-main {
-  background: transparent;
-}
-
-.app-main .app-header {
-  background: transparent !important;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+}@media (max-width: 768px){
 }
 
 /* Desktop shell: use one continuous workspace instead of two floating cards.
@@ -71,19 +34,7 @@ html[data-theme='light'] .app-main {
     padding: 0;
   }
 
-  .app-sider {
-    border: 0;
-    border-right: 1px solid var(--border);
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .app-main {
-    border: 0;
-    border-radius: 0;
-  }
 }
-
 
 /* Icon-only composer send/stop button (text removed) */
 .send-button {
@@ -224,9 +175,7 @@ html[data-theme='light'] .app-main {
 
 .tool-trace-modal .tool-event-link {
   color: #2563eb;
-}
-
-@keyframes mask-in {
+}@keyframes mask-in{
   from { opacity: 0; }
   to { opacity: 1; }
 }
@@ -500,9 +449,7 @@ html[data-theme='light'] .app-main {
 
 .send-button.stop-button .anticon {
   animation: stop-inner-color 1.2s ease-in-out infinite;
-}
-
-@keyframes stop-inner-color {
+}@keyframes stop-inner-color{
   0%, 100% {
     color: rgba(255, 255, 255, .82);
   }

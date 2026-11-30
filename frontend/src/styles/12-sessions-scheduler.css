@@ -108,7 +108,25 @@ html[data-theme='dark'] .settings-inline-save:disabled {
   overflow-wrap:inherit;
   word-break:inherit;
 }
-.conversation-indicator { position:absolute; left:12px; top:28px; bottom:28px; width:26px; z-index:4; pointer-events:none; }
+/* Beside the column it navigates, not beside the window.
+ *
+ * It was `left: 12px` inside a full-width wrapper while the transcript is centred
+ * at 310px -- measured, a 272px gap. A control that far from what it controls does
+ * not read as navigation: the marks looked like stray characters at the edge of
+ * the page. The inset is derived from the same column token the transcript uses,
+ * so the rail follows the column when the window resizes.
+ *
+ * The `max(4px, ...)` keeps it on screen on a narrow window, where the column's
+ * own margin is smaller than the rail is wide. */
+.conversation-indicator {
+  position: absolute;
+  top: 28px;
+  bottom: 28px;
+  width: 26px;
+  z-index: 4;
+  pointer-events: none;
+  left: max(4px, calc((100% - min(var(--chat-column), 100% - var(--chat-gutter) * 2)) / 2 - 34px));
+}
 .conversation-rail { position:absolute; top:50%; left:0; max-height:100%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:var(--conversation-gap, 10px); padding:0; pointer-events:auto; transition:gap .22s ease; }
 .conversation-rail-hitbox { position:absolute; inset:-12px -8px; z-index:0; cursor:default; }
 .conversation-marker { position:relative; z-index:1; width:26px; height:18px; min-height:3px; max-height:18px; flex:1 1 18px; padding:0; border:0; background:transparent; cursor:pointer; display:grid; place-items:center; }

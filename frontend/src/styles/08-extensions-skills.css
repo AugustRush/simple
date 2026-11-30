@@ -14,7 +14,6 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-.capabilities-hint { margin: 0; }
 /* 能力 is a page now, not a card inside 设置 -- so there is no card body to
  * trim. Kept as a comment rather than deleted silently: the two rules below
  * still key off `.capabilities-card`, which no longer exists. */
@@ -144,9 +143,7 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
 .settings-view .settings-hint {
   max-width: 760px;
   line-height: 1.65;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   .workspace-search {
     width: 100%;
   }
@@ -233,7 +230,6 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
   background: var(--surface-raised);
   box-shadow: 0 1px 2px rgba(0,0,0,.16);
 }
-
 
 .skills-list {
   display: flex;

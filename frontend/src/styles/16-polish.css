@@ -562,7 +562,6 @@
 }
 
 .chat-scroll > .chat-inner,
-.chat-scroll > .chat-turns,
 .chat-inner {
   width: min(var(--chat-column), 100% - var(--chat-gutter) * 2);
   margin-inline: auto;
@@ -624,8 +623,7 @@
   transition: transform 200ms ease;
 }
 
-.chat-view.is-board-open .composer,
-.chat-view.is-board-open .chat-scroll > .chat-turns {
+.chat-view.is-board-open .composer {
   /* And let it shrink rather than be clipped: a column that keeps its 820px
    * would run under the panel again at any narrower window. */
   max-width: min(var(--chat-column), calc(100vw - var(--board-width) - var(--chat-gutter) * 2));

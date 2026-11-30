@@ -10,9 +10,7 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-@keyframes typing-bounce {
+}@keyframes typing-bounce{
   0%,
   60%,
   100% {
@@ -23,9 +21,7 @@
     transform: translateY(-3px);
     opacity: 1;
   }
-}
-
-@keyframes pulse-dot {
+}@keyframes pulse-dot{
   0%,
   100% {
     opacity: 0.45;
@@ -35,9 +31,7 @@
     opacity: 1;
     transform: scale(1.15);
   }
-}
-
-@keyframes trace-pop {
+}@keyframes trace-pop{
   from { opacity: 0; transform: translateY(-4px) scale(.98); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
@@ -77,36 +71,6 @@
 
 /* Responsive */
 @media (max-width: 768px) {
-  .app-sider:not(.ant-layout-sider-collapsed) {
-    position: fixed !important;
-    inset: 0 auto 0 0;
-    z-index: 100;
-    width: 280px !important;
-    max-width: 280px !important;
-    min-width: 280px !important;
-    height: 100vh;
-    box-shadow: 16px 0 36px rgba(0, 0, 0, 0.2);
-  }
-
-  .mobile-sider-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    background: rgba(0, 0, 0, 0.32);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-  }
-
-  .mobile-sider-backdrop.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  .app-header {
-    padding: 0 12px !important;
-  }
-
   .model-tag {
     display: none;
   }
@@ -153,34 +117,6 @@
   .page-head .ant-input {
     width: 100% !important;
   }
-}
-
-/* Header controls: align the hit area with the icon and keep the title from
- * stealing clicks when the sidebar toggle is used. */
-.app-header .header-menu {
-  width: 40px !important;
-  height: var(--control-md) !important;
-  margin: 0 2px 0 -4px;
-  padding: 0 !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-.app-header .header-menu .anticon {
-  font-size: 18px;
-}
-/* The sidebar toggle was the one header control with no interaction styling of
- * its own, so it fell back to antd's defaults: a 4% hover and a 15% press. Its
- * neighbour `.brand-action` -- same header, same shape, same job -- uses the
- * app's own tokens. Measured side by side, hover was rgba(0,0,0,.04) against
- * rgba(17,18,21,.067). Same header, two vocabularies. */
-.app-header .header-menu:hover {
-  background: var(--surface-hover) !important;
-}
-.app-header .header-menu:active {
-  background: var(--primary-soft) !important;
-  transform: scale(.92);
 }
 
 /* Shared workspace search control. */

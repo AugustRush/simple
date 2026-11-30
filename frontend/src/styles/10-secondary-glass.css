@@ -1,9 +1,4 @@
-/* Secondary view controls and the refined glass surface system. */
 
-/* Secondary views and shared controls */
-.brand-logo {
-  box-shadow: none;
-}
 
 .sider-actions {
   gap: 8px;
@@ -106,9 +101,7 @@
   border-color: var(--border) !important;
   background: var(--primary-soft) !important;
   color: var(--text-secondary) !important;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   .chat-inner {
     padding-top: 20px;
   }
@@ -118,34 +111,18 @@
   }
 }
 
-/* Refined glass system: one quiet shell, generous radii, crisp contrast. */
-:root {
-  --bg: #101112;
-  --bg-soft: rgba(23, 24, 26, 0.82);
-  --surface: rgba(255, 255, 255, 0.055);
-  --surface-raised: rgba(255, 255, 255, 0.075);
-  --surface-hover: rgba(255, 255, 255, 0.085);
-  --border: rgba(255, 255, 255, 0.105);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --primary: #f4f4f5;
-  --primary-soft: rgba(244, 244, 245, 0.105);
-  --primary-border: rgba(244, 244, 245, 0.28);
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
-}
-
-html[data-theme='light'] {
-  --bg: #eef0f2;
-  --bg-soft: rgba(255, 255, 255, 0.72);
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-raised: rgba(255, 255, 255, 0.78);
-  --surface-hover: rgba(17, 18, 21, 0.065);
-  --border: rgba(17, 18, 21, 0.11);
-  --border-strong: rgba(17, 18, 21, 0.2);
-  --primary: #202124;
-  --primary-soft: rgba(32, 33, 36, 0.08);
-  --primary-border: rgba(32, 33, 36, 0.2);
-  --shadow: 0 24px 70px rgba(32, 33, 36, 0.12);
-}
+/* The palette block that used to sit here is gone.
+ *
+ * It redefined every colour token -- --bg, --surface, --border, --primary and
+ * the rest -- and because this file loads after 01-theme-tokens.css it won. So
+ * the file *named* theme-tokens described a theme nobody saw: measured, --bg was
+ * #101112 from here while that file said #0e0e0f. Every edit to the palette in
+ * 01 was dead, which is the kind of thing you discover by measuring and never by
+ * reading.
+ *
+ * One palette, in the file whose name says so. What stays here is the glass
+ * treatment -- gradients, radii, the shell's own surfaces -- which is this
+ * file's actual subject. */
 
 body {
   background: var(--bg);
@@ -164,44 +141,6 @@ html[data-theme='light'] body {
   gap: 12px;
   padding: 12px;
   background: transparent;
-}
-
-.app-sider,
-.app-main {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 26px;
-}
-
-.app-sider {
-  background: var(--bg-soft) !important;
-  backdrop-filter: blur(28px) saturate(135%);
-  -webkit-backdrop-filter: blur(28px) saturate(135%);
-  box-shadow: var(--shadow);
-}
-
-.app-main {
-  min-height: 0;
-  background: rgba(13, 14, 16, 0.68);
-  backdrop-filter: blur(22px) saturate(125%);
-  -webkit-backdrop-filter: blur(22px) saturate(125%);
-}
-
-html[data-theme='light'] .app-main {
-  background: rgba(255, 255, 255, 0.46);
-}
-
-.brand {
-  padding: 18px 16px 14px;
-}
-
-.brand-logo {
-  width: 38px;
-  height: var(--control-md);
-  border-radius: 14px;
-  color: var(--bg);
-  background: var(--primary);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
 }
 
 .brand-action,
@@ -265,23 +204,6 @@ html[data-theme='light'] .app-main {
   padding: 12px 14px 16px;
 }
 
-.app-header {
-  height: 68px !important;
-  padding-inline: 24px !important;
-  background: rgba(16, 17, 18, 0.5) !important;
-  backdrop-filter: blur(24px) saturate(125%);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
-  border-bottom-color: var(--border);
-}
-
-html[data-theme='light'] .app-header {
-  background: rgba(255, 255, 255, 0.42) !important;
-}
-
-.app-content {
-  height: calc(100vh - 68px);
-}
-
 .page-view {
   padding: 34px 32px 44px;
 }
@@ -295,14 +217,6 @@ html[data-theme='light'] .app-header {
   width: min(820px, calc(100% - 48px));
   padding-block: 42px 52px;
   gap: 32px;
-}
-
-.chat-empty-mark {
-  width: 50px;
-  height: 50px;
-  border-radius: 17px;
-  background: var(--surface-raised);
-  box-shadow: inset 0 0 0 1px var(--border), 0 12px 28px rgba(0, 0, 0, 0.16);
 }
 
 .chat-empty h2 {
@@ -516,27 +430,18 @@ html[data-theme='light'] .global-search-modal .ant-modal-content {
 
 .ant-tag {
   border-radius: 999px !important;
-}
-
-@media (max-width: 768px) {
+}@media (max-width: 768px){
   .app-shell {
     gap: 0;
     padding: 0;
   }
 
-  .app-sider,
-  .app-main {
-    border-radius: 0;
-    border: 0;
-  }
-
-  .app-header {
-    height: 58px !important;
-    padding-inline: 14px !important;
-  }
-
-  .app-content {
-    height: calc(100vh - 58px);
+  /* The bar gets shorter on a phone, so the token it is measured by has to
+   * change with it -- `.app-content` (15-shell.css) subtracts
+   * `var(--topbar-height)`, and setting only the height here would leave a 2px
+   * band of page under every screen. */
+  :root {
+    --topbar-height: 58px;
   }
 
   .chat-inner {

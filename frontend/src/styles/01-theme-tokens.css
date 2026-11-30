@@ -24,12 +24,19 @@
   --control-sm: 36px;
   --control-xs: 32px;
   --control-2xs: 28px;
-  --bg: #0e0e0f;
-  --bg-soft: #151516;
-  --surface: #1b1b1d;
-  --surface-raised: #222225;
-  --surface-hover: rgba(255, 255, 255, 0.06);
-  --border: rgba(255, 255, 255, 0.09);
+  /* The values here were, until this was fixed, **dead**: a later partial
+   * (10-secondary-glass.css) redefined every one of them, so the theme a reader
+   * actually saw came from there while the file named "theme-tokens" said
+   * something else. Measured: --bg was #101112 on screen, not the #0e0e0f
+   * written here. The real values are now here and the override is gone.
+   *
+   * This is why edits to this file sometimes appeared to do nothing. */
+  --bg: #101112;
+  --bg-soft: rgba(23, 24, 26, 0.82);
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-raised: rgba(255, 255, 255, 0.075);
+  --surface-hover: rgba(255, 255, 255, 0.085);
+  --border: rgba(255, 255, 255, 0.105);
   /* Quieter than --border, for edges that separate rather than outline: a card
    * on a surface, a row in a list. --border stays for things that must read as
    * a boundary (inputs, focus targets). */
@@ -38,7 +45,7 @@
    * own (920 for the settings tab strip, 1016 for the settings cards, 1016 for
    * memory) -- two panes of the same page had different widths. */
   --content-max: 960px;
-  --border-strong: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --text: #f2f2f3;
   --text-secondary: #b4b4b8;
   /* Muted still has to be read. At #77777e it landed on 3.55:1 over a card
@@ -46,9 +53,9 @@
    * 10-13px text wearing it needs. Lifted until it clears that on the darker
    * of the two surfaces. */
   --text-muted: #8f8f97;
-  --primary: #e4e4e7;
-  --primary-soft: rgba(228, 228, 231, 0.08);
-  --primary-border: rgba(228, 228, 231, 0.26);
+  --primary: #f4f4f5;
+  --primary-soft: rgba(244, 244, 245, 0.105);
+  --primary-border: rgba(244, 244, 245, 0.28);
   /* What a message you wrote looks like.
    *
    * The bubble used to be `--primary` -- a filled block in the accent colour.
@@ -95,7 +102,7 @@
   --accent-strong: #c3d8fa;
   --accent-soft: rgba(164, 194, 244, 0.14);
   --accent-contrast: #182234;
-  --shadow: 0 14px 34px rgba(0, 0, 0, 0.2);
+  --shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25);
 
   /* How big the conversation's prose is.
@@ -117,22 +124,24 @@
 
 html[data-theme='light'] {
   color-scheme: light;
-  --bg: #f7f7f6;
-  --bg-soft: #efefed;
-  --surface: #ffffff;
-  --surface-raised: #ffffff;
-  --surface-hover: rgba(17, 18, 21, 0.045);
-  --border: rgba(17, 18, 21, 0.1);
+  /* Real values from 10-secondary-glass.css, which used to override this block
+   * the same way it overrode the dark one. See the dark theme's note. */
+  --bg: #eef0f2;
+  --bg-soft: rgba(255, 255, 255, 0.72);
+  --surface: rgba(255, 255, 255, 0.62);
+  --surface-raised: rgba(255, 255, 255, 0.78);
+  --surface-hover: rgba(17, 18, 21, 0.065);
+  --border: rgba(17, 18, 21, 0.11);
   --border-subtle: rgba(17, 18, 21, 0.08);
-  --border-strong: rgba(17, 18, 21, 0.18);
+  --border-strong: rgba(17, 18, 21, 0.2);
   --text: #18181b;
   --text-secondary: #52525b;
   /* Same story in light: #85858d gave 3.56:1 on the card and 3.20:1 on the
    * page. */
   --text-muted: #666670;
-  --primary: #27272a;
-  --primary-soft: rgba(39, 39, 42, 0.065);
-  --primary-border: rgba(39, 39, 42, 0.22);
+  --primary: #202124;
+  --primary-soft: rgba(32, 33, 36, 0.08);
+  --primary-border: rgba(32, 33, 36, 0.2);
   /* See the dark theme's note. #eff6ff is pi-web's own light tint; the border
    * is the accent at 20%, which is what keeps the tint from looking like a
    * disabled state. */
@@ -155,7 +164,7 @@ html[data-theme='light'] {
   --accent-strong: #1d4ed8;
   --accent-soft: rgba(36, 91, 206, 0.1);
   --accent-contrast: #ffffff;
-  --shadow: 0 14px 34px rgba(39, 39, 42, 0.1);
+  --shadow: 0 24px 70px rgba(32, 33, 36, 0.12);
   --shadow-soft: 0 1px 2px rgba(39, 39, 42, 0.06);
 }
 

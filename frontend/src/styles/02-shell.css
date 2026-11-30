@@ -38,9 +38,7 @@
    * from. Keyed by session id, so this plays on arrival and not on every
    * re-render of the list. */
   animation: session-item-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes session-item-in {
+}@keyframes session-item-in{
   from {
     opacity: 0;
     transform: translateX(-4px);
@@ -84,16 +82,7 @@
 }
 
 /* A turn is running (or stopping, or queued) -- the dot is the part of the
- * row the eye scans first, so it pulses; the badge in the meta line names
- * which of the three it is. */
-.session-item-status span.busy {
-  background: var(--primary);
-  animation: status-pulse 1.4s ease-in-out infinite;
-  /* The row slides in, and the dot is already pulsing when it does. Without a
-   * delay the two motions start together and read as one twitch rather than as
-   * an arrival followed by something happening in it. */
-  animation-delay: 0.24s;
-}
+ * row the eye scans first, so it pulses;
 
 /* Reduced motion is handled in one place for the whole app; see
  * `07-motion-responsive.css`. */

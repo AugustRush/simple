@@ -1,28 +1,4 @@
-/* Chat view: the conversation pane, message rows, tool events and sub-agent telemetry. */
 
-/* Main layout and header */
-.app-main {
-  min-width: 0;
-  background: transparent;
-}
-
-.app-header {
-  height: 64px !important;
-  padding: 0 24px !important;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  /* antd's Header is dark by default and carries `color: rgba(255,255,255,.85)`.
-     The background is overridden here but the colour was not, so in the light
-     theme the page title was white on near-white -- measured 1.05:1, invisible.
-     A component library's default colour is as much a hard-coded value as one
-     written here, and it has to be answered with a token. */
-  color: var(--text) !important;
-  background: var(--surface) !important;
-  backdrop-filter: blur(24px) saturate(120%);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  border-bottom: 1px solid var(--border);
-}
 
 .header-left,
 .header-right {
@@ -64,8 +40,11 @@
   white-space: nowrap;
 }
 
+/* Height is `15-shell.css`'s business: it owns `--topbar-height`, and a page
+ * that subtracts a hardcoded number here disagrees with the bar the moment the
+ * bar changes. Three partials used to each subtract their own (64, 58, 68) and
+ * only the last one loaded took effect. */
 .app-content {
-  height: calc(100vh - 64px);
   overflow: hidden;
 }
 
@@ -117,9 +96,7 @@
      arrived first. A short rise is enough to separate them; anything longer
      reads as the page assembling itself. */
   animation: earlier-control-in 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes earlier-control-in {
+}@keyframes earlier-control-in{
   from {
     opacity: 0;
     transform: translateY(-6px);
@@ -138,27 +115,6 @@
   justify-content: center;
   text-align: center;
   color: var(--text-secondary);
-}
-
-.chat-empty-orbit {
-  width: 92px;
-  height: 92px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--primary-soft);
-  border: 1px solid var(--primary-border);
-}
-
-.chat-empty-core {
-  width: 62px;
-  height: 62px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--primary);
-  font-size: 28px;
 }
 
 .chat-empty h2 {
@@ -296,9 +252,7 @@ kbd {
      the row it belongs to, and without drawing attention while doing it. */
   animation: message-meta-in 0.32s ease-out both;
   animation-delay: 0.06s;
-}
-
-@keyframes message-meta-in {
+}@keyframes message-meta-in{
   from {
     opacity: 0;
   }
@@ -590,9 +544,7 @@ html[data-theme='light'] .code-block {
 .tool-dot.running {
   background: var(--primary);
   animation: tool-dot-breathe 1.8s ease-in-out infinite;
-}
-
-@keyframes tool-dot-breathe {
+}@keyframes tool-dot-breathe{
   0%,
   100% {
     opacity: 0.55;
@@ -1211,9 +1163,7 @@ html[data-theme='light'] .tool-trace-items {
 .chat-jump-latest:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
-}
-
-@keyframes chat-jump-latest-in {
+}@keyframes chat-jump-latest-in{
   from {
     opacity: 0;
     transform: translate(-50%, 6px);

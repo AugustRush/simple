@@ -1,16 +1,4 @@
-/* The board panel: a right rail you pull out, not a block on the page.
- *
- * The panel answers one question -- does anything need me -- so its first line
- * answers it, and the groups below exist only when they have something in them.
- * Two shapes of entry, because there are two kinds of thing here: a proposal is
- * a decision and gets a card, everything else is a pointer and gets a row.
- *
- * Width 380: a rail, not a second column. If it were wide enough for three
- * side-by-side columns it would be a place you work, which this is not. */
 
-.board-drawer .ant-drawer-body { display: flex; flex-direction: column; padding: 12px 14px 18px; }
-.board-drawer .ant-drawer-header { border-bottom: 1px solid var(--border); padding: 14px 16px; }
-.board-drawer .ant-drawer-title { color: var(--text); font-size: 13px; font-weight: 600; }
 
 .panel-body { display: flex; flex-direction: column; gap: 22px; }
 
@@ -174,36 +162,6 @@
 .panel-empty p { margin: 0 0 6px; }
 .panel-empty-hint { color: var(--text-muted); font-size: 11px; line-height: 1.7; }
 
-/* The panel is full height, and its header is the app bar's height.
- *
- * It used to start below the bar (top: 56px) so the 看板 button that opened it
- * stayed visible. Measured on screen, that offset is what everybody sees first:
- * a white panel beginning one bar-height down leaves a band of page between it
- * and the bar, and no amount of explaining ("the button is still reachable")
- * makes the band look deliberate. The panel has its own × -- the toggle was never
- * the only way out.
- *
- * So: full height, and a header of exactly --topbar-height. The bar and the
- * panel's title then sit on one line, across two surfaces, which is what a side
- * panel is supposed to look like.
- */
-/* `!important` because antd injects its own drawer styles into <head> after
-   this sheet: a later rule with equal specificity wins, and the header's 16px
-   padding and 16px title are exactly the two properties being replaced. */
-.board-drawer .ant-drawer-header {
-  /* antd gives the header `flex: 0 1 0%`: in a column flex container that is the
-     height, so an `!important` height alone still comes out 25px tall. */
-  flex: 0 0 auto !important;
-  height: var(--topbar-height, 56px) !important;
-  padding: 0 14px 0 16px !important;
-  border-bottom: 1px solid var(--border) !important;
-}
-.board-drawer .ant-drawer-header .ant-drawer-title {
-  color: var(--text) !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-}
-
 /* A goal it set for itself: the one group on this panel that is neither owed to
    the person nor running right now. It gets the accent dot rather than the
    running group's amber — amber means "in flight", and a goal may be waiting
@@ -222,38 +180,4 @@
 .panel-row-parked .panel-row-main strong {
   font-weight: 500;
   color: var(--text-secondary);
-}
-
-/* ── the board is a panel, not a cut-off half of the page ───────────────────
- * It was a full-height sheet flush to the right edge with no radius and no
- * shadow, so it read as the page being sliced rather than as something laid on
- * top of it: the conversation column ended at its left edge mid-sentence, and
- * nothing said "this floats". Measured: body 1040..1440, 0..900, radius 0,
- * shadow none.
- *
- * A floating panel is inset from the edges, rounded, and lifted. The inset is
- * what makes the conversation read as *behind* it rather than *beside* it.
- */
-.board-drawer .ant-drawer-content-wrapper {
-  /* Below the top bar, not over it: a panel that covers the app's own header
-     hides the buttons that opened it, and the person loses the way back. The
-     12px gaps on the other three sides are what make it read as floating. */
-  top: 68px;
-  bottom: 12px;
-  right: 12px;
-  height: auto;
-  border-radius: 14px;
-  overflow: hidden;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.34), 0 0 0 1px var(--border);
-}
-.board-drawer .ant-drawer-content {
-  border-radius: 14px;
-  background: var(--surface);
-}
-.board-drawer .ant-drawer-header {
-  border-bottom: 1px solid var(--border-subtle);
-}
-/* The last row of the panel must not sit under the rounded corner. */
-.board-drawer .ant-drawer-body {
-  padding-bottom: 20px;
 }
