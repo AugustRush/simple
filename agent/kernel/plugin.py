@@ -187,11 +187,15 @@ class PluginHost:
         self._async_disposals: dict[
             str, list[list[Callable[[], Awaitable[None]]]]
         ] = {}
-        #: Install the host is currently replacing.  Set around the ``load(replace=True)``
-        #: call so the replacement's own ``provide`` is not mistaken for a stray one:
-        #: the cascade it would trigger is the one ``load`` is already performing, and
-        #: running both reloads every dependent twice.
-        self._replacing: Optional[str] = None
+        #: Names whose dependents ``load(replace=True)`` is already restoring.
+        #:
+        #: The registry's replacement hook would otherwise reload them a second time --
+        #: once from the cascade ``load`` performs, once from here.  A *set of names*
+        #: rather than "a replacement is in progress", because a replacement's ``setup``
+        #: may itself replace an unrelated service: that one has no cascade in flight
+        #: and must still be handled.  Measured: with a plain flag, plugin A's
+        #: replacement replacing ``svc_b`` left ``rb`` holding the old value.
+        self._restoring: set[str] = set()
         # The registry announces a replacement; the host decides what it means.  This
         # is the whole of the wiring -- the dependency graph stays here, and the
         # registry stays a dictionary with an owner.
@@ -343,13 +347,16 @@ class PluginHost:
         # so the registry's replacement hook does not also reload the dependents this
         # call is already restoring.  ``try/finally`` because a failing setup must not
         # leave the flag set for every later ``provide`` in the process.
-        if replacing:
-            self._replacing = name
+        # Claim the names this load is restoring *for the duration of setup*.  A
+        # replacement's own ``provide`` of one of these is the act being restored, so
+        # the hook must not also react to it; anything else the setup replaces is a
+        # normal replacement and goes through the hook.
+        claimed = {name, *(d.name for d in dependents)} if replacing else set()
+        self._restoring |= claimed
         try:
             activated = self._activate(install)
         finally:
-            if replacing:
-                self._replacing = None
+            self._restoring -= claimed
         if activated and install.provided:
             # Only a plugin that just *provided* something can have unblocked a
             # waiter.  Re-checking after every load would activate a plugin the
@@ -682,12 +689,15 @@ class PluginHost:
         already the new object.  Two cases, and the difference is whether a plugin
         owns the change:
 
-        **Inside a replacement** (``self._replacing`` is set).  ``load(replace=True)``
-        has already captured the dependents, unloaded the incumbent and will re-load
-        them; this notification is the *same* act seen from the registry's side.  Doing
-        anything here would reload every dependent twice -- once from the cascade and
-        once from this hook -- so it does nothing.  The flag is what makes that
-        distinction explicit rather than inferring it from "who is on the stack".
+        **Inside a replacement** (the service belongs to a plugin ``load`` is already
+        restoring).  ``load(replace=True)`` has captured the dependents, unloaded the
+        incumbent and will re-load them; this notification is the *same* act seen from
+        the registry's side.  Doing anything here would reload every dependent twice.
+
+        The test is per-*service*, not "a replacement is in progress": a replacement's
+        ``setup`` may replace an unrelated service, and that one has no cascade in
+        flight.  Measured with a plain flag: replacing plugin A, whose setup also
+        replaced ``svc_b``, left ``rb`` holding the old value.
 
         **Outside a replacement** (a bare ``ctx.provide(..., replace=True)``).  Nobody
         planned for the readers, so they are holding the old object and cannot tell.
@@ -702,13 +712,15 @@ class PluginHost:
         value.  That is also why this cannot be a warning: a warning leaves the stale
         reader in place, which is the bug this hook exists to remove.
         """
-        if self._replacing is not None:
-            return
         owners = [
             plugin_name
             for plugin_name, install in self._installs.items()
             if not install.unloaded and name in install.provided_names
         ]
+        # A name provided by a plugin whose dependents this load is already restoring
+        # is the replacement in progress; reacting here would restore them twice.
+        if owners and all(owner in self._restoring for owner in owners):
+            return
         if not owners:
             # Nobody in the tree claims this name, so nobody can be stale through the
             # plugin protocol.  A reader that took the value some other way (the

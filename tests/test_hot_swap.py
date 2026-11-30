@@ -357,3 +357,59 @@ def test_replacing_a_service_nobody_claims_is_not_an_error() -> None:
 
     assert host.services.get("thing") == "NEW"
     assert host.loaded() == ("silent",)
+
+
+def test_a_replacement_that_also_replaces_something_else_is_handled() -> None:
+    """The guard for "do not restore twice" has to be per-service, not a flag.
+
+    A replacement's ``setup`` can replace an unrelated service while it runs. That
+    one has no cascade in flight, so it must go through the replacement hook --
+    with a plain "a replacement is in progress" flag it was silently skipped, and
+    the reader of the other service kept the old object.
+
+    Measured: replacing plugin A (whose setup also replaced ``svc_b``) left ``rb``
+    holding the old value.
+    """
+    host = PluginHost()
+
+    class _B:
+        name = "b"
+        inject = ()
+
+        def setup(self, ctx):
+            ctx.provide("svc_b", "B1")
+
+    class _ReaderB:
+        name = "rb"
+        inject = ("svc_b",)
+
+        def setup(self, ctx):
+            self.v = ctx.get("svc_b")
+
+    class _A:
+        name = "a"
+        inject = ()
+
+        def setup(self, ctx):
+            ctx.provide("svc_a", "A1")
+
+    class _A2:
+        name = "a"
+        inject = ()
+
+        def setup(self, ctx):
+            ctx.provide("svc_a", "A2")
+            # Unrelated to what this plugin provides, and unrelated to the cascade
+            # `load(replace=True)` is performing.
+            ctx.provide("svc_b", "B2", replace=True)
+
+    host.load(_B())
+    host.load(_ReaderB())
+    host.load(_A())
+    assert host.installs["rb"].plugin.v == "B1"
+
+    host.load(_A2(), replace=True)
+
+    assert host.services.get("svc_b") == "B2"
+    assert "rb" in host.installs, "the reader was dropped"
+    assert host.installs["rb"].plugin.v == "B2", "the reader kept the old value"
