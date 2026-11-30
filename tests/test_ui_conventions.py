@@ -514,3 +514,88 @@ def test_the_chat_font_size_is_one_token_read_by_every_message_rule() -> None:
     # stylesheets that match outside the React tree.
     lib = (STYLES.parent / "lib" / "chatFont.ts").read_text(encoding="utf-8")
     assert "document.documentElement.style.setProperty" in lib
+
+
+def test_the_palette_is_defined_in_exactly_one_file() -> None:
+    """The file named theme-tokens described a theme nobody saw.
+
+    10-secondary-glass.css redefined every colour token (--bg, --surface,
+    --border, --primary, --shadow) and, loading later, won. Measured on the running
+    app: --bg was #101112 from there while 01-theme-tokens.css said #0e0e0f. Every
+    palette edit to the file whose name says "tokens" was dead -- the kind of thing
+    you find by measuring and never by reading.
+
+    One palette, in the file that owns it.
+    """
+    tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
+    assert "--bg: #101112" in tokens, "dark bg"
+    assert "--bg: #eef0f2" in tokens, "light bg"
+
+    # No other partial may redefine a palette token. A themed composition can
+    # still override one at a narrower selector -- that is a deliberate act, not
+    # a second palette.
+    palette = ("--bg:", "--bg-soft:", "--surface:", "--surface-raised:",
+               "--surface-hover:", "--border:", "--border-strong:", "--primary:")
+    for css_file in STYLES.glob("*.css"):
+        if css_file.name == "01-theme-tokens.css":
+            continue
+        text = css_file.read_text(encoding="utf-8")
+        # Only look inside :root blocks -- a component rule setting --border on
+        # itself is scoped and harmless.
+        for block in text.split(":root")[1:]:
+            head = block.split("}")[0]
+            for token in palette:
+                assert token not in head, (
+                    f"{css_file.name} redefines {token} in :root; "
+                    "the palette belongs to 01-theme-tokens.css"
+                )
+
+
+def test_no_stylesheet_targets_a_class_the_app_never_renders() -> None:
+    """Twelve rules styled `.app-header`; the element is `.app-topbar`.
+
+    Dead CSS is not merely wasted bytes -- it is *misleading*: a reader tuning the
+    top bar finds `.app-header { height: 64px }` and changes it, and nothing
+    happens. That is the same trap the palette had, and it is why this is a guard
+    rather than a cleanup.
+    """
+    dead = ["app-header", "app-sider", "app-main", "board-drawer"]
+    for name in dead:
+        for css_file in STYLES.glob("*.css"):
+            text = css_file.read_text(encoding="utf-8")
+            assert f".{name} " not in text and f".{name}{{" not in text.replace(" ", "") \
+                and f".{name}," not in text, f"{css_file.name} still styles .{name}"
+
+
+def test_the_topbar_height_has_one_source() -> None:
+    """Three partials each subtracted their own number from 100vh (64, 58, 68) and
+    only the last one loaded took effect -- so which page had the right height was
+    a fact about import order. The token is the source; a media query that shrinks
+    the bar changes the token, not just the height.
+    """
+    shell = (STYLES / "15-shell.css").read_text(encoding="utf-8")
+    assert "--topbar-height: 56px" in shell
+    assert "height: calc(100vh - var(--topbar-height))" in shell
+
+    for css_file in STYLES.glob("*.css"):
+        if css_file.name == "15-shell.css":
+            continue
+        text = css_file.read_text(encoding="utf-8")
+        assert "calc(100vh - 64px)" not in text, f"{css_file.name} hardcodes the bar height"
+        assert "calc(100vh - 58px)" not in text, f"{css_file.name} hardcodes the bar height"
+        assert "calc(100vh - 68px)" not in text, f"{css_file.name} hardcodes the bar height"
+
+
+def test_the_conversation_rail_sits_beside_the_column_it_navigates() -> None:
+    """It was `left: 12px` in a full-width wrapper while the transcript is centred
+    at 310px -- a 272px gap, measured.
+
+    A control that far from what it controls does not read as navigation; the marks
+    looked like stray characters at the edge of the page. The inset is derived from
+    the same column token the transcript uses, so it follows the column.
+    """
+    css = (STYLES / "12-sessions-scheduler.css").read_text(encoding="utf-8")
+    section = css.split(".conversation-indicator {")[1][:600]
+
+    assert "left: max(4px, calc(" in section
+    assert "var(--chat-column)" in section
