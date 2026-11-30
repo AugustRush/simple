@@ -731,14 +731,6 @@ html[data-theme='light'] .composer:focus-within {
   color: color-mix(in srgb, var(--text-muted) 88%, transparent);
 }
 
-.composer-footer {
-  min-height: 44px;
-  margin: 0;
-  padding: 3px 7px 7px;
-  gap: 8px;
-  border-top: 0;
-}
-
 .composer-tools {
   gap: 4px;
   overflow: visible;
@@ -887,50 +879,6 @@ html[data-theme='light'] .composer:focus-within {
   align-items: center;
   flex: 0 0 auto;
   gap: 4px;
-}
-
-.send-button {
-  flex: 0 0 34px;
-  width: 34px;
-  min-width: 34px;
-  height: var(--control-md) !important;
-  padding: 0 !important;
-  border-radius: 12px !important;
-}
-
-.send-button .anticon {
-  font-size: 14px;
-}
-
-.send-button.ant-btn-primary:not(:disabled) {
-  color: var(--accent-contrast) !important;
-  border-color: transparent !important;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-}
-
-.send-button.ant-btn-primary:not(:disabled):hover {
-  color: var(--accent-contrast) !important;
-  border-color: transparent !important;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-  filter: brightness(1.08);
-}
-
-.send-button.ant-btn-primary:disabled,
-html[data-theme='dark'] .send-button.ant-btn-primary:disabled,
-html[data-theme='light'] .send-button.ant-btn-primary:disabled {
-  color: var(--text-muted) !important;
-  border-color: transparent !important;
-  background: var(--surface-hover) !important;
-}
-
-.send-button.stop-button {
-  color: var(--red) !important;
-  border-color: color-mix(in srgb, var(--red) 30%, transparent) !important;
-  background: var(--red-soft) !important;
-}
-
-.send-button.stop-button .anticon {
-  animation: none;
 }
 
 @media (max-width: 640px) {

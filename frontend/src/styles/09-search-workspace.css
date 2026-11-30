@@ -578,11 +578,6 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
   box-shadow: none !important;
 }
 
-.composer-footer {
-  min-height: 34px;
-  padding-top: 7px;
-}
-
 .composer-footer .ant-btn-text {
   height: var(--control-xs);
   padding-inline: 8px;
@@ -628,36 +623,6 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
 .permission-menu-item > .anticon {
   color: var(--text);
   font-size: 12px;
-}
-
-.send-button {
-  min-width: 64px;
-  height: var(--control-md) !important;
-  border-radius: 8px !important;
-}
-
-.send-button.ant-btn-primary:not(:disabled) {
-  color: var(--bg) !important;
-  background: var(--text) !important;
-  border-color: var(--text) !important;
-}
-
-.send-button.ant-btn-primary:disabled {
-  color: color-mix(in srgb, var(--text) 52%, transparent) !important;
-  background: color-mix(in srgb, var(--surface-raised) 86%, var(--text) 14%) !important;
-  border-color: var(--border-strong) !important;
-}
-
-html[data-theme='dark'] .send-button.ant-btn-primary:disabled {
-  color: #a4a4aa !important;
-  background: #2b2b2f !important;
-  border-color: #444449 !important;
-}
-
-html[data-theme='light'] .send-button.ant-btn-primary:disabled {
-  color: #8b8b92 !important;
-  background: #f1f1f0 !important;
-  border-color: #d2d2d0 !important;
 }@media (max-width: 768px){
 
   .chat-inner {
@@ -680,10 +645,5 @@ html[data-theme='light'] .send-button.ant-btn-primary:disabled {
 
   .composer-wrap {
     padding: 0 10px 10px;
-  }
-
-  .send-button {
-    min-width: 58px;
-    padding-inline: 10px !important;
   }
 }

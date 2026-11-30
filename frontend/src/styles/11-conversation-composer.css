@@ -42,22 +42,6 @@
 
 }
 
-/* Icon-only composer send/stop button (text removed) */
-.send-button {
-  min-width: 32px;
-  width: 32px;
-  height: var(--control-md) !important;
-  padding: 0 !important;
-  border-radius: 8px !important;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.send-button .anticon {
-  font-size: 15px;
-}
-
 /* Tool trace modal (replaces inline popover) */
 .tool-trace-mask {
   position: fixed;
@@ -414,47 +398,6 @@
 .composer-footer .permission-button {
   flex: 0 0 auto;
   white-space: nowrap;
-}
-
-.send-button {
-  position: relative;
-  flex: 0 0 32px;
-  width: 32px;
-  min-width: 32px;
-  height: var(--control-md) !important;
-  border-radius: 9px !important;
-  overflow: visible;
-  transition: transform .16s ease, background .16s ease, border-color .16s ease;
-}
-
-.send-button:not(:disabled):hover {
-  transform: translateY(-1px);
-}
-
-.send-button:not(:disabled):active {
-  transform: translateY(0) scale(.96);
-}
-
-.send-button .anticon {
-  position: relative;
-  z-index: 1;
-  font-size: 15px;
-  transition: transform .18s ease;
-}
-
-.send-button:not(.stop-button):not(:disabled):hover .anticon {
-  transform: translateX(1px) scale(1.08);
-}
-
-.send-button.stop-button {
-  animation: none;
-  color: #fff !important;
-  background: #c85b62 !important;
-  border-color: #c85b62 !important;
-}
-
-.send-button.stop-button .anticon {
-  animation: stop-inner-color 1.2s ease-in-out infinite;
 }@keyframes stop-inner-color{
   0%, 100% {
     color: rgba(255, 255, 255, .82);
@@ -466,15 +409,6 @@
 
 /* Reduced motion is handled in one place for the whole app; see
  * `07-motion-responsive.css`. */
-
-@media (max-width: 768px) {
-  .send-button {
-    flex-basis: 34px;
-    width: 34px;
-    min-width: 34px;
-    height: var(--control-md) !important;
-  }
-}
 
 /* ── 用量读数与预算提示 ──────────────────────────────────────────────────── */
 

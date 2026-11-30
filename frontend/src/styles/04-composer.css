@@ -391,41 +391,117 @@
   background: var(--surface-hover);
 }
 
+/* ── the composer footer: one definition ───────────────────────────────────
+ * Four partials each defined this row (04, 09, 10, 12) with four different
+ * min-heights (38, 34, 38, 44) and three different paddings; the last one loaded
+ * won. The values below are what the app renders, measured.
+ *
+ * The border-top and margin-top from 04 are gone with them: 12 set
+ * `border-top: 0` and `margin: 0`, so they had not applied for a while. */
 .composer-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 38px;
-  border-top: 1px solid var(--border);
-  margin-top: 2px;
-  padding-top: 6px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 3px 7px 7px;
 }
 
+/* ── the send button: one definition ───────────────────────────────────────
+ * Five generations of this control were stacked across five partials, each
+ * overriding the last: width 70 -> 64 -> 78 -> 32 -> 34, radius 7 -> 8 -> 13 ->
+ * 8 -> 9 -> 12, background `--primary` -> `--text` -> an accent gradient. A
+ * reader tuning it found six numbers for every property and no way to tell
+ * which one was live.
+ *
+ * The values below are the ones the app actually renders -- measured with the
+ * composer empty (disabled) and with text in it (enabled), not chosen. The
+ * surviving copy is here because this file is named after the composer.
+ *
+ * The `!important`s stay: antd's primary button sets its own background and
+ * border at a specificity a plain rule does not beat, and these are the values
+ * that must win.
+ */
 .send-button {
-  min-width: 70px;
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
   height: var(--control-md) !important;
-  padding: 0 13px !important;
-  border-radius: 7px !important;
-  font-weight: 600;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
   box-shadow: none !important;
+  transition: transform .16s ease, background .16s ease, border-color .16s ease;
 }
 
 .send-button .anticon {
-  font-size: 13px;
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  transition: transform .18s ease;
 }
 
+/* Enabled: the accent gradient, which is the one thing on the composer that
+ * says "press me". */
 .send-button.ant-btn-primary:not(:disabled) {
-  background: var(--primary) !important;
-  border-color: var(--primary) !important;
+  color: var(--accent-contrast) !important;
+  border-color: transparent !important;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
 }
 
-.send-button.ant-btn-primary:disabled {
+.send-button.ant-btn-primary:not(:disabled):hover {
+  color: var(--accent-contrast) !important;
+  border-color: transparent !important;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
+  filter: brightness(1.08);
+}
+
+/* Disabled: a quiet well, not a greyed-out gradient -- a half-opacity accent
+ * reads as "loading", which is a different promise. */
+.send-button.ant-btn-primary:disabled,
+html[data-theme='dark'] .send-button.ant-btn-primary:disabled,
+html[data-theme='light'] .send-button.ant-btn-primary:disabled {
   color: var(--text-muted) !important;
-  background: transparent !important;
-  border-color: var(--border-strong) !important;
+  border-color: transparent !important;
+  background: var(--surface-hover) !important;
   opacity: 1;
 }
+
+/* The press. `:hover` and `:active` both match while a mouse button is held, so
+ * a lift on hover outranks a press on active at equal specificity -- the send
+ * button, the most pressed control in the app, never appeared to press. The
+ * lift lives on `:hover` at a lower specificity than the press, so the press
+ * wins. */
+.send-button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+
+.send-button:not(:disabled):active {
+  transform: translateY(0) scale(.96);
+}
+
+.send-button:not(.stop-button):not(:disabled):hover .anticon {
+  transform: translateX(1px) scale(1.08);
+}
+
+/* Stop, while a turn runs: a different verb, so a different colour. */
+.send-button.stop-button {
+  animation: none;
+  color: var(--red) !important;
+  border-color: color-mix(in srgb, var(--red) 30%, transparent) !important;
+  background: var(--red-soft) !important;
+}
+
+.send-button.stop-button .anticon {
+  animation: none;
+}
+
+
 
 .model-select {
   max-width: 210px;

@@ -642,3 +642,30 @@ def test_the_assistant_answer_has_one_bubble_decision() -> None:
         assert "background: transparent" in block or "var(--assistant-bubble)" in block, (
             f"{css_file.name} gives the answer a surface again"
         )
+
+
+def test_the_send_button_is_defined_once() -> None:
+    """Five generations were stacked across five partials.
+
+    Width went 70 -> 64 -> 78 -> 32 -> 34, radius 7 -> 8 -> 13 -> 8 -> 9 -> 12,
+    background `--primary` -> `--text` -> an accent gradient. A reader tuning the
+    most-pressed control in the app found six numbers per property and no way to
+    tell which was live.
+
+    One definition, in 04-composer.css.
+    """
+    owners = [
+        f.name for f in STYLES.glob("*.css")
+        if "\n.send-button {\n" in f.read_text(encoding="utf-8")
+    ]
+    assert owners == ["04-composer.css"], f"the send button is defined in {owners}"
+
+
+def test_the_composer_footer_is_defined_once() -> None:
+    """Four partials defined this row with four min-heights (38, 34, 38, 44) and
+    three paddings; the last one loaded won."""
+    owners = [
+        f.name for f in STYLES.glob("*.css")
+        if "\n.composer-footer {\n" in f.read_text(encoding="utf-8")
+    ]
+    assert owners == ["04-composer.css"], f"the footer is defined in {owners}"

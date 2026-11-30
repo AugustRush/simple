@@ -289,42 +289,6 @@ html[data-theme='light'] body {
   padding: 6px 5px 11px;
 }
 
-.composer-footer {
-  min-height: 38px;
-  margin-top: 3px;
-  padding-top: 8px;
-}
-
-.send-button {
-  min-width: 78px;
-  height: var(--control-md) !important;
-  border-radius: 13px !important;
-  font-weight: 650;
-}
-
-.send-button.ant-btn-primary:not(:disabled) {
-  color: var(--accent-contrast) !important;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-  border-color: transparent !important;
-}
-
-/* The `.send-button.ant-btn-primary:not(:disabled):hover` rule that used to sit
-   here is gone on purpose. It was an older generation: its `background` and
-   `border-color` were already dead, because the identical selector further down
-   (the one that also sets `color` and `filter`) overrides both. But it also set
-   `transform: translateY(-1px)` at specificity (0,4,0), which outranked the
-   intended `.send-button:not(:disabled):active { transform: translateY(0)
-   scale(.96) }` at (0,3,0). While a mouse button is held the element matches
-   `:hover` *and* `:active`, so the hover won and the send button -- the most
-   pressed control in the app -- never appeared to press. The lift now comes
-   from the lower-specificity hover rule, and `:active` finally wins. */
-
-.send-button.ant-btn-primary:disabled {
-  color: var(--text-secondary) !important;
-  background: var(--surface-raised) !important;
-  border-color: var(--border-strong) !important;
-}
-
 .model-select .ant-select-selector {
   border-radius: 12px !important;
 }
@@ -435,10 +399,6 @@ html[data-theme='light'] .global-search-modal .ant-modal-content {
 
   .composer {
     border-radius: 19px;
-  }
-
-  .send-button {
-    min-width: 66px;
   }
 
   .page-view {
