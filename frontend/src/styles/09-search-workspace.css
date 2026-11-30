@@ -418,8 +418,8 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
   font-size: 11px;
 }
 
+/* Width lives in 16-polish.css (see the note in 03-chat.css). */
 .chat-inner {
-  width: min(760px, calc(100% - 40px));
   padding-block: 36px 48px;
   gap: 30px;
 }
@@ -491,12 +491,6 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
   line-height: 1.75;
 }
 
-.bubble-assistant {
-  color: var(--text);
-  background: transparent;
-  border: 0;
-}
-
 /* The user's bubble used to be a violet gradient with white text, on the
  * argument that "the user's own words carry the app's one accent" -- a grey chip
  * beside a grey page had no voice.
@@ -559,17 +553,6 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
 .composer-wrap {
   padding: 0 20px 18px;
   background: linear-gradient(to top, var(--bg) 70%, transparent);
-}
-
-.composer {
-  width: min(760px, 100%);
-  padding: 9px 10px 8px;
-  border: 1px solid var(--border-strong);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, .16);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
 }
 
 .composer:focus-within {

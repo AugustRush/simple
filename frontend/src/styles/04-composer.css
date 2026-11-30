@@ -147,27 +147,42 @@
   font-size: 11px;
 }
 
+/* ── the composer: one definition ───────────────────────────────────────────
+ * Five partials each had a full `.composer { ... }` block: 04 (its home), 09,
+ * 10, 12 and 16. Every one overrode the previous, so the box a reader saw was
+ * the last one loaded -- and tuning it meant finding which of five files
+ * actually won. Measured before merging: width 900, padding 0, radius 16,
+ * a 1px border, `--surface` background, no backdrop filter, and the shadow from
+ * 12-sessions-scheduler.
+ *
+ * The values below are those measured values, not a new design: this is a merge,
+ * and the page must look identical afterwards. The surviving copy is here
+ * because this file is named after the component.
+ *
+ * Two properties stay for reasons that are not about looks:
+ *   min-width: 0   -- `.composer-wrap` is a grid, so its track was sized by the
+ *                     widest child's max-content: measured at 375px, the footer's
+ *                     chips grew this box from 355px to 465px and pushed the send
+ *                     button off-screen. `min-width: 0` hands sizing back to the
+ *                     container, and the context strip's own `overflow: hidden`
+ *                     then clips instead of stretching.
+ *   position: relative -- the positioning context for .command-popover:
+ *                     anchoring to the composer box itself (rather than
+ *                     .composer-wrap) keeps the popover glued to the input even
+ *                     when the queue banner or task guidance card appears above.
+ */
 .composer {
-  width: min(820px, 100%);
-  /* `.composer-wrap` is a grid, so its track was sized by the widest child's
-   * max-content: measured at 375px, the footer's chips grew this box from
-   * 355px to 465px and pushed the send button off-screen. `min-width: 0` hands
-   * sizing back to the container, and the context strip's own
-   * `overflow: hidden` then clips instead of stretching. */
+  width: 100%;
   min-width: 0;
   max-width: 100%;
   margin: 0 auto;
-  padding: 10px 12px 8px;
-  /* Positioning context for .command-popover: anchoring to the composer box
-   * itself (rather than .composer-wrap) keeps the popover glued to the input
-   * even when the queue banner or task guidance card appears above it. */
+  padding: 0;
   position: relative;
+  overflow: visible;
   border: 1px solid var(--border-strong);
-  border-radius: 10px;
+  border-radius: 16px;
   background: var(--surface);
-  backdrop-filter: blur(24px) saturate(120%);
-  -webkit-backdrop-filter: blur(24px) saturate(120%);
-  box-shadow: var(--shadow);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 

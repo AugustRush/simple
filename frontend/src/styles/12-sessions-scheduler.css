@@ -706,18 +706,6 @@ html[data-theme='dark'] .status-interrupted, html[data-theme='dark'] .status-can
   50% { opacity: .3; }
 }
 
-.composer {
-  width: min(780px, 100%);
-  padding: 0;
-  overflow: visible;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
-  background: var(--surface);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .2);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
 html[data-theme='light'] .composer {
   background: var(--surface);
   box-shadow: 0 10px 28px rgba(35, 35, 40, .09);

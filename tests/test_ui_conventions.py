@@ -170,9 +170,11 @@ def test_the_composer_cannot_be_stretched_by_its_own_footer() -> None:
     button off-screen. `min-width: 0` hands sizing back to the container.
     """
     composer = (STYLES / "04-composer.css").read_text()
-    # Wide enough to span the block's own comment: the note explaining the
-    # measurement sits above the declarations it justifies.
-    block = composer[composer.index(".composer {") :][:700]
+    # Anchored on the rule, not the first mention of its name: the note above it
+    # quotes `.composer { ... }` while explaining why five copies existed, and a
+    # guard that slices from the first match reads that prose as the rule.
+    start = composer.index("\n.composer {\n")
+    block = composer[start:][:700]
     assert "min-width: 0" in block, block
     assert "max-width: 100%" in block, block
     # And the chip collapses like the workspace/permission chips already do.
@@ -599,3 +601,44 @@ def test_the_conversation_rail_sits_beside_the_column_it_navigates() -> None:
 
     assert "left: max(4px, calc(" in section
     assert "var(--chat-column)" in section
+
+
+def test_the_composer_is_defined_once() -> None:
+    """Five partials each had a full `.composer { ... }` block.
+
+    Measured before merging: width 900, padding 0, radius 16, a 1px border, a
+    `--surface` background, no backdrop filter, and a shadow from
+    12-sessions-scheduler. Tuning the box meant finding which of five files won,
+    and the four losers were dead weight that read as authoritative.
+
+    One definition, in the file named after the component.
+    """
+    owners = []
+    for css_file in STYLES.glob("*.css"):
+        text = css_file.read_text(encoding="utf-8")
+        if "\n.composer {\n" in text:
+            owners.append(css_file.name)
+
+    assert owners == ["04-composer.css"], f"the composer is defined in {owners}"
+
+
+def test_the_assistant_answer_has_one_bubble_decision() -> None:
+    """Three files argued about whether the answer sits in a box: 03 said no,
+    10 said yes with a raised surface and a blur, 11 said no again.
+
+    Whichever loaded last won, so the answer was half-boxed at some window sizes
+    and not others. It has no bubble -- the transcript is the reading surface --
+    and that is said in one place.
+    """
+    for css_file in STYLES.glob("*.css"):
+        if css_file.name == "11-conversation-composer.css":
+            continue
+        text = css_file.read_text(encoding="utf-8")
+        if "\n.bubble-assistant {\n" not in text:
+            continue
+        block = text.split("\n.bubble-assistant {\n")[1].split("}")[0]
+        # 03-chat.css and 11 both say "transparent, no border"; anything else is
+        # a fourth opinion.
+        assert "background: transparent" in block or "var(--assistant-bubble)" in block, (
+            f"{css_file.name} gives the answer a surface again"
+        )

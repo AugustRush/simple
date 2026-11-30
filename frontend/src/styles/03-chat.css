@@ -76,9 +76,11 @@
   scroll-behavior: auto;
 }
 
+/* Width and margin come from 16-polish.css, which derives them from
+ * --chat-column / --chat-gutter so the transcript and the composer share one
+ * column. Four partials used to each set their own width here (820-32, 760-40,
+ * 820-48, then the token), and only the last one loaded took effect. */
 .chat-inner {
-  width: min(820px, calc(100% - 32px));
-  margin: 0 auto;
   padding: 30px 0 36px;
   display: flex;
   flex-direction: column;

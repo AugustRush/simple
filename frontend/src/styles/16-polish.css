@@ -588,9 +588,6 @@
 .composer-stage {
   width: min(var(--chat-column-wide), 100%);
 }
-.composer {
-  width: 100%;
-}
 .message-queue-banner,
 .task-guidance-card,
 .parked-strip {

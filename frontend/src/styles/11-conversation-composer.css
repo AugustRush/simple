@@ -4,6 +4,12 @@
   box-shadow: none;
 }
 
+/* The answer has no bubble: it sits on the page at full reading width.
+ *
+ * This is the one place that says so. 03-chat.css sets the same properties and
+ * this block is what made them stick against 10-secondary-glass.css's raised
+ * surface; now that the other two are gone, the two remaining copies agree and
+ * the last one wins without argument. */
 .bubble-assistant {
   padding: 0;
   border: 0;
