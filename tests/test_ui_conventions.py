@@ -743,3 +743,27 @@ def test_the_corner_scale_is_four_steps_and_the_stylesheets_use_it() -> None:
         assert "border-radius: 50%" not in text, (
             f"{css_file.name} uses 50% where --radius-pill is the scale's name for it"
         )
+
+
+def test_the_conversation_rail_keeps_its_distance_from_the_text() -> None:
+    """The rail is a column of marks beside the transcript, not part of it.
+
+    It has been wrong in both directions. Originally `left: 12px` in a full-width
+    wrapper while the transcript is centred at 310px -- a 272px gap, far enough
+    that the marks read as stray characters at the window edge. Then a first fix
+    derived the inset from the column token and landed at 8px, which is worse: at
+    that distance the marks sit against the first character of every line and read
+    as punctuation that fell out of the paragraph.
+
+    Measured at 26/34/42px: 42 is the first where the rail reads as its own
+    column. The value is an offset from the column token, so it follows the column
+    when the window resizes.
+    """
+    css = (STYLES / "12-sessions-scheduler.css").read_text(encoding="utf-8")
+    section = css.split(".conversation-indicator {")[1][:600]
+
+    assert "/ 2 - 68px" in section, "the rail sits 42px left of the transcript"
+    # And the marks are marks, not specks.
+    assert "var(--marker-width, 14px)" in section or "var(--marker-width, 14px)" in css
+    chat = (STYLES.parent / "views" / "chat.tsx").read_text(encoding="utf-8")
+    assert "? 14 : Math.max(14, 30" in chat, "the rest width is 14, not 11"

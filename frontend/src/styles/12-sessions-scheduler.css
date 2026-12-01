@@ -125,14 +125,29 @@ html[data-theme='dark'] .settings-inline-save:disabled {
   width: 26px;
   z-index: 4;
   pointer-events: none;
-  left: max(4px, calc((100% - min(var(--chat-column), 100% - var(--chat-gutter) * 2)) / 2 - 34px));
+  left: max(4px, calc((100% - min(var(--chat-column), 100% - var(--chat-gutter) * 2)) / 2 - 68px));
 }
 .conversation-rail { position:absolute; top:50%; left:0; max-height:100%; transform:translateY(-50%); display:flex; flex-direction:column; align-items:center; gap:var(--conversation-gap, 10px); padding:0; pointer-events:auto; transition:gap .22s ease; }
 .conversation-rail-hitbox { position:absolute; inset:-12px -8px; z-index:0; cursor:default; }
 .conversation-marker { position:relative; z-index:1; width:26px; height:18px; min-height:3px; max-height:18px; flex:1 1 18px; padding:0; border:0; background:transparent; cursor:pointer; display:grid; place-items:center; }
-.conversation-marker-line { width:var(--marker-width, 11px); height:2px; border-radius:999px; background:var(--text-tertiary, rgba(128,128,150,.36)); transition:width .14s ease, height .14s ease, background-color .14s ease, box-shadow .14s ease; }
-.conversation-marker:hover .conversation-marker-line, .conversation-marker:focus-visible .conversation-marker-line { background:var(--text-secondary, rgba(128,128,150,.72)); }
-.conversation-marker.active .conversation-marker-line { width:24px; height:3px; background:var(--text, #52525b); box-shadow:0 0 0 2px color-mix(in srgb, var(--text, #52525b) 12%, transparent); }
+/* A mark, not a speck.
+ *
+ * The line was 11px wide and 2px tall at 7px intervals -- ten of them in a
+ * column read as noise, and at any distance close to the text they looked like
+ * punctuation that had fallen out of the paragraph. Longer and fainter makes
+ * them read as a scale: a rail of marks you can scan without reading.
+ *
+ * 14px is the width that still fits a 26px hit area with room for the active
+ * mark to grow to 22px without the rail changing width. */
+.conversation-marker-line {
+  width: var(--marker-width, 14px);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--text-muted) 42%, transparent);
+  transition: width .14s ease, height .14s ease, background-color .14s ease, box-shadow .14s ease;
+}
+.conversation-marker:hover .conversation-marker-line, .conversation-marker:focus-visible .conversation-marker-line { background: var(--text-secondary); }
+.conversation-marker.active .conversation-marker-line { width: 22px; height: 3px; background: var(--text); box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 12%, transparent); }
 /* The rail's hover card, to the LEFT of the marks.
  *
  * It used to be `left: 40px` -- to the right of a 26px rail -- so a 340px card
@@ -149,7 +164,7 @@ html[data-theme='dark'] .settings-inline-save:disabled {
 .conversation-summary {
   position: absolute;
   right: 40px;
-  width: min(340px, calc((100vw - var(--chat-column)) / 2 - 80px));
+  width: min(340px, calc((100vw - var(--chat-column)) / 2 - 68px));
   min-width: 200px;
   min-height: 0;
   max-height: 124px;

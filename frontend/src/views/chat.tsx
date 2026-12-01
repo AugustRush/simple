@@ -73,7 +73,12 @@ export function renderChat(ctx: AppCtx) {
                 }}
                 className={`conversation-marker ${hoveredTurn?.id === item.id ? 'active' : ''}`}
                 style={{
-                  '--marker-width': `${hoveredTurnIndex === null || Math.abs(index - hoveredTurnIndex) > 5 ? 11 : Math.max(11, 27 - Math.abs(index - hoveredTurnIndex) * 3)}px`,
+                  // The rail's marks grow as the pointer approaches the one it
+                  // would jump to: a 14px mark at rest, up to 30px beside the
+                  // hovered turn. The rest width used to be 11, which at 7px
+                  // intervals read as punctuation rather than as a scale -- see
+                  // `.conversation-marker-line` in 12-sessions-scheduler.css.
+                  '--marker-width': `${hoveredTurnIndex === null || Math.abs(index - hoveredTurnIndex) > 5 ? 14 : Math.max(14, 30 - Math.abs(index - hoveredTurnIndex) * 4)}px`,
                 } as React.CSSProperties}
                 aria-label={`第 ${index + 1} 轮：${truncate(item.content || '附件', 40)}`}
                 onMouseEnter={() => activateTurnIndex(index)}
