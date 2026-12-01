@@ -80,7 +80,7 @@
   width: 100%;
   padding: 8px 8px;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
   text-align: left;
   cursor: pointer;
@@ -88,7 +88,7 @@
 }
 .panel-row:hover { background: var(--surface-hover); }
 .panel-row:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.panel-row-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--text-muted); }
+.panel-row-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: var(--radius-pill); background: var(--text-muted); }
 .panel-row-running .panel-row-dot { background: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
 .panel-row-main { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1 1 auto; }
 .panel-row-main strong {

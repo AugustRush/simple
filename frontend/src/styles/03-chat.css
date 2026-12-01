@@ -135,7 +135,7 @@ kbd {
   display: inline-block;
   min-width: 20px;
   padding: 2px 6px;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: var(--text-secondary);
   background: var(--surface-raised);
   border: 1px solid var(--border-strong);
@@ -279,7 +279,7 @@ kbd {
   content: '';
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--primary);
   animation: pulse-dot 1.2s ease-in-out infinite;
 }
@@ -396,7 +396,7 @@ kbd {
 
 .markdown code {
   padding: 2px 5px;
-  border-radius: 5px;
+  border-radius: var(--radius-chip);
   color: var(--primary);
   background: var(--primary-soft);
   font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -475,7 +475,7 @@ html[data-theme='light'] .code-block {
 .typing-dots i {
   width: 5px;
   height: 5px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: currentColor;
   animation: typing-bounce 1.2s infinite ease-in-out;
 }
@@ -627,7 +627,7 @@ html[data-theme='light'] .code-block {
   margin-top: 0;
   padding: 12px 14px;
   border: 1px solid #e5e7eb;
-  border-radius: 20px;
+  border-radius: var(--radius-shell);
   background: #fff;
   color: #1f2937;
   box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
@@ -831,7 +831,7 @@ html[data-theme='light'] .tool-trace-items {
 .report-status {
   flex: 0 0 auto;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   color: var(--text-muted);
   background: var(--surface-hover);
   font-size: 10px;
@@ -876,7 +876,7 @@ html[data-theme='light'] .tool-trace-items {
 .proposal-notice-kind {
   flex: 0 0 auto;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-chip);
   color: var(--text-muted);
   background: var(--surface-hover);
   font-size: 10px;
@@ -932,7 +932,7 @@ html[data-theme='light'] .tool-trace-items {
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
 }
 
@@ -1038,7 +1038,7 @@ html[data-theme='light'] .tool-trace-items {
   flex: none;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
 }
 
@@ -1250,4 +1250,58 @@ html[data-theme='light'] .tool-trace-items {
   padding: 0 2px;
   color: var(--text-secondary);
   cursor: default;
+}
+
+/* ── tables ─────────────────────────────────────────────────────────────────
+ * A GFM table used to arrive as a paragraph of pipe characters, because the
+ * renderer had no table rule. Now that it parses, it needs a shape: a bordered
+ * grid that scrolls sideways when the content is wider than the transcript,
+ * rather than widening the bubble and pushing the page.
+ *
+ * `border-collapse: separate` + `border-spacing: 0` rather than `collapse`:
+ * collapsed borders disappear at the rounded corners, and every table here sits
+ * inside a rounded surface.
+ */
+/* A table cannot scroll itself -- `overflow` on a `display: table` element is
+ * ignored -- so the scroll lives on a wrapper. marked emits a bare `<table>`, so
+ * the wrapper is added after parsing (see `markdownToHtml`). */
+.markdown .md-table-wrap {
+  margin: 14px 0;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.markdown table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: calc(var(--chat-font-size) - 1px);
+}
+
+.markdown th,
+.markdown td {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.markdown th {
+  color: var(--text-secondary);
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface-hover);
+}
+
+/* The last row's rule would double the wrapper's own border. */
+.markdown tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* A zebra stripe, because a wide table's rows are read across and the eye needs
+ * a line to follow. */
+.markdown tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--surface-hover) 50%, transparent);
 }

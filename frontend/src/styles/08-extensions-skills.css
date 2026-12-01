@@ -206,7 +206,7 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
   display: inline-flex;
   padding: 3px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface);
 }
 
@@ -258,7 +258,7 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
   width: 32px;
   height: 32px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: var(--surface);
 }

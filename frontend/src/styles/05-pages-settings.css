@@ -398,7 +398,7 @@
   gap: 11px;
   padding: 9px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface-hover);
 }
 
@@ -558,7 +558,7 @@
   min-width: 0;
   padding: 11px 13px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface-hover);
   transition: border-color .16s ease;
 }
@@ -584,7 +584,7 @@
   width: 30px;
   height: 30px;
   flex: 0 0 30px;
-  border-radius: 7px;
+  border-radius: var(--radius-chip);
   color: var(--text-secondary);
   background: var(--surface-raised);
   font-size: 15px;

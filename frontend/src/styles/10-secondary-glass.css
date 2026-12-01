@@ -7,7 +7,7 @@
 
 .session-item {
   min-height: 48px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
 }
 
 .command-popover,
@@ -33,7 +33,7 @@
   width: 34px;
   height: var(--control-sm);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: transparent;
 }
 
@@ -155,7 +155,7 @@ html[data-theme='light'] body {
 .sider-nav .ant-menu-item {
   height: var(--control-lg);
   margin-block: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
 }
 
 .sider-nav .ant-menu-item-selected {
@@ -169,7 +169,7 @@ html[data-theme='light'] body {
 
 .sider-actions .ant-btn {
   height: var(--control-lg);
-  border-radius: 14px !important;
+  border-radius: var(--radius-surface) !important;
 }
 
 /* The footer holds two side-by-side entries (theme, settings), so its buttons
@@ -253,7 +253,7 @@ html[data-theme='light'] body {
  * geometry, which is the part that is actually glass-layer business. */
 .bubble-user {
   padding: 12px 17px;
-  border-radius: 20px 20px 6px 20px;
+  border-radius: var(--radius-shell) 20px 6px 20px;
 }
 
 .bubble-user .markdown,
@@ -271,7 +271,7 @@ html[data-theme='light'] body {
  * ended up half-boxed at some window sizes. The answer has no bubble -- see
  * 03-chat.css -- and 11 says so once. */
 .code-block {
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
 }
 
 .composer-wrap {
@@ -296,7 +296,7 @@ html[data-theme='light'] body {
 .command-popover,
 .command-palette-modal .ant-modal-content,
 .global-search-modal .ant-modal-content {
-  border-radius: 24px;
+  border-radius: var(--radius-shell);
   background: rgba(28, 29, 32, 0.82);
   backdrop-filter: blur(28px) saturate(135%);
   -webkit-backdrop-filter: blur(28px) saturate(135%);
@@ -311,7 +311,7 @@ html[data-theme='light'] .global-search-modal .ant-modal-content {
 
 .command-item,
 .global-search-item {
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
 }
 
 .current-session-panel {
@@ -343,7 +343,7 @@ html[data-theme='light'] .global-search-modal .ant-modal-content {
 
 .segmented-control {
   padding: 4px;
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: var(--surface);
 }
 

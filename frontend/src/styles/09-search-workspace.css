@@ -16,7 +16,7 @@
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: color-mix(in srgb, var(--surface-raised) 92%, transparent);
   box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
   backdrop-filter: blur(22px) saturate(120%);
@@ -59,7 +59,7 @@
 
 .global-search-body > .ant-input-affix-wrapper {
   height: var(--control-md);
-  border-radius: 9px !important;
+  border-radius: var(--radius-control) !important;
   background: var(--surface) !important;
 }
 
@@ -90,7 +90,7 @@
   width: 100%;
   padding: 10px 9px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
@@ -176,7 +176,7 @@
 .session-status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
 }
 
@@ -222,7 +222,7 @@
 .json-status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
 }
 
@@ -449,7 +449,7 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
 .chat-empty-suggestions .ant-btn {
   height: var(--control-sm);
   padding-inline: 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: transparent !important;
 }
@@ -586,7 +586,7 @@ html[data-theme='light'] .schedule-card-attention { color: #7d4646; }
 }
 
 .permission-button {
-  border-radius: 11px !important;
+  border-radius: var(--radius-control) !important;
   color: var(--text-secondary) !important;
 }
 

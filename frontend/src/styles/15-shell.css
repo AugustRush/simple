@@ -62,7 +62,7 @@
   flex: 0 0 auto;
   padding: 0;
   border: 0;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   /* A filled mark, not an outlined box: every modern app icon is a filled
      squircle, and a bordered square at 30px read as a checkbox that wandered
      into the corner. The same accent the send button and the user's own words

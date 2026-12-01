@@ -85,7 +85,7 @@
 .memory-list {
   gap: 0;
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: var(--surface);
   overflow: hidden;
 }
@@ -210,7 +210,7 @@
 .entity-icon {
   width: 26px;
   height: 26px;
-  border-radius: 7px;
+  border-radius: var(--radius-chip);
 }
 .entity-icon .anticon {
   font-size: 13px;
@@ -508,7 +508,7 @@
   margin: 0 auto 8px;
   max-width: 820px;
   padding: 7px 12px;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   background: var(--surface-hover);
   color: var(--text-secondary);
   font-size: 12px;

@@ -34,7 +34,7 @@
   width: 6px;
   height: 6px;
   flex: 0 0 auto;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--primary);
 }
 
@@ -318,7 +318,7 @@
    * when the pointer is on it; borrowing it for a permanent state made every
    * attachment read as hovered, and left the chip's own hover nowhere to go. */
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-control);
   background: var(--surface-raised);
 }
 
@@ -522,7 +522,7 @@ html[data-theme='light'] .send-button.ant-btn-primary:disabled {
   overflow-y: auto;
   padding: 7px;
   border: 1px solid var(--border-strong);
-  border-radius: 14px;
+  border-radius: var(--radius-surface);
   background: var(--surface-raised);
   backdrop-filter: blur(24px) saturate(120%);
   -webkit-backdrop-filter: blur(24px) saturate(120%);
@@ -545,7 +545,7 @@ html[data-theme='light'] .send-button.ant-btn-primary:disabled {
   width: 100%;
   padding: 9px 10px;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-control);
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;

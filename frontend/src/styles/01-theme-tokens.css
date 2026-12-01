@@ -2,11 +2,32 @@
 
 :root {
   color-scheme: dark;
-  /* One corner scale. Controls (antd `borderRadius`) are 10; the surfaces that
-   * hold them are 12; small inline chips stay at 6-8 where they are named
-   * locally. Before this token the same card could be 8px (12-sessions) or
-   * 20px (10-glass) depending on which partial won the cascade. */
+  /* ── one corner scale, and this time it is used ────────────────────────────
+   *
+   * There was a `--radius-surface: 12px` token, and 14 different literal radii
+   * in the stylesheets: 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 20, 24 and the
+   * 999 of a pill. A token nobody reads is documentation, not a scale.
+   *
+   * Four steps, each with a job:
+   *
+   *   --radius-pill  999   status dots, tags, the send button's round state
+   *   --radius-chip    6   inline code, small badges, keyboard keys
+   *   --radius-control 10  buttons, inputs, selects -- what antd draws
+   *   --radius-surface 12  a card: the thing that holds controls
+   *   --radius-shell   16  a page-level panel: the composer, a board column
+   *
+   * The differences between 8 and 10, or 12 and 14, are not perceptible; having
+   * all of them IS perceptible, because two cards side by side then disagree
+   * about how round a card is. A reader cannot name the problem but sees it.
+   *
+   * Anything that needs a different corner is a deliberate exception and says so
+   * in a comment next to it.
+   */
+  --radius-pill: 999px;
+  --radius-chip: 6px;
+  --radius-control: 10px;
   --radius-surface: 12px;
+  --radius-shell: 16px;
   /* One control-height scale. Before this the same interactive control was
    * 42/40/38/34/32/30/28/25/22 depending on which partial won the cascade --
    * nine heights for five jobs. Five steps, each with a named user:

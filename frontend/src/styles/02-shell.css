@@ -30,7 +30,7 @@
   padding: 8px 9px;
   margin-bottom: 3px;
   border: 1px solid transparent;
-  border-radius: 11px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
   /* Slides in from the sidebar's own edge rather than fading in place: the row
@@ -72,7 +72,7 @@
 .session-item-status span {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   background: var(--text-muted);
 }
 

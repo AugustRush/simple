@@ -669,3 +669,77 @@ def test_the_composer_footer_is_defined_once() -> None:
         if "\n.composer-footer {\n" in f.read_text(encoding="utf-8")
     ]
     assert owners == ["04-composer.css"], f"the footer is defined in {owners}"
+
+
+def test_the_transcript_renders_gfm_tables() -> None:
+    """A table used to arrive as a paragraph of pipe characters.
+
+    The renderer was 92 lines of `String.replace` that understood fenced code,
+    inline code, links, headings and `- ` lists -- and nothing else. A GFM table
+    is not an exotic format; it is in the specification, and the model emits them
+    whenever it compares things. What a reader saw was `| 工具 | 用途 |` and a row
+    of dashes underneath.
+
+    Markdown is a specification, not a format to re-derive. `marked` parses; the
+    parts that are ours (the code-block card, session-scoped image URLs, links
+    that leave the app) are renderer overrides.
+    """
+    lib = (STYLES.parent / "lib" / "markdown.ts").read_text(encoding="utf-8")
+
+    assert "from 'marked'" in lib, "the renderer must parse, not pattern-match"
+    # The three things a generic parser cannot know, still handled here.
+    assert "markdownMediaHref" in lib, "images need the session and its token"
+    assert 'target="_blank"' in lib, "links leave the app"
+    assert "code-block" in lib, "code blocks keep the transcript's own card"
+
+    # A table cannot scroll itself, so it is wrapped.
+    assert "md-table-wrap" in lib
+    css = (STYLES / "03-chat.css").read_text(encoding="utf-8")
+    assert ".markdown .md-table-wrap" in css
+    assert "overflow-x: auto" in css
+
+
+def test_a_hover_card_does_not_cover_the_answer() -> None:
+    """The rail's preview card sat on top of the text it described.
+
+    It was `left: 40px` -- to the right of a 26px rail -- while the transcript
+    column begins at 310px: a 340px card starting 40px in covered the answer.
+    Seen in a screenshot, the card lay across a table.
+
+    The rail sits at the transcript's left edge, so the room is on its left. The
+    card is right-aligned to the rail and grows leftwards.
+    """
+    css = (STYLES / "12-sessions-scheduler.css").read_text(encoding="utf-8")
+    section = css.split(".conversation-summary {")[1][:1200]
+
+    assert "right: 40px" in section, "the card grows leftwards"
+    assert "left: 40px" not in section, "the card must not start to the right of the rail"
+    assert "transform-origin: right center" in section
+
+
+def test_the_corner_scale_is_four_steps_and_the_stylesheets_use_it() -> None:
+    """There was a `--radius-surface` token and 14 different literal radii.
+
+    A token nobody reads is documentation, not a scale. The differences between 8
+    and 10, or 12 and 14, are not perceptible; having all of them IS -- two cards
+    side by side then disagree about how round a card is, and a reader cannot
+    name the problem but sees it.
+    """
+    tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
+    for name in ("--radius-pill", "--radius-chip", "--radius-control",
+                 "--radius-surface", "--radius-shell"):
+        assert name in tokens, f"{name} missing from the scale"
+
+    # The near-miss values must not come back as literals.
+    for css_file in STYLES.glob("*.css"):
+        if css_file.name == "01-theme-tokens.css":
+            continue
+        text = css_file.read_text(encoding="utf-8")
+        for value in (4, 5, 7, 8, 9, 11, 14):
+            assert f"border-radius: {value}px" not in text, (
+                f"{css_file.name} uses border-radius: {value}px; "
+                "the scale has no such step"
+            )
+        assert "border-radius: 50%" not in text, (
+            f"{css_file.name} uses 50% where --radius-pill is the scale's name for it"
+        )
