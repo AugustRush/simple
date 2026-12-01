@@ -12,7 +12,7 @@
    *
    *   --radius-pill  999   status dots, tags, the send button's round state
    *   --radius-chip    6   inline code, small badges, keyboard keys
-   *   --radius-control 10  buttons, inputs, selects -- what antd draws
+   *   --radius-control  8  buttons, inputs, selects -- what antd draws
    *   --radius-surface 12  a card: the thing that holds controls
    *   --radius-shell   16  a page-level panel: the composer, a board column
    *
@@ -25,7 +25,7 @@
    */
   --radius-pill: 999px;
   --radius-chip: 6px;
-  --radius-control: 10px;
+  --radius-control: 8px;
   --radius-surface: 12px;
   --radius-shell: 16px;
   /* One control-height scale. Before this the same interactive control was
@@ -52,31 +52,34 @@
    * written here. The real values are now here and the override is gone.
    *
    * This is why edits to this file sometimes appeared to do nothing. */
-  --bg: #101112;
-  --bg-soft: rgba(23, 24, 26, 0.82);
-  --surface: rgba(255, 255, 255, 0.055);
-  --surface-raised: rgba(255, 255, 255, 0.075);
-  --surface-hover: rgba(255, 255, 255, 0.085);
-  --border: rgba(255, 255, 255, 0.105);
+  --bg: #0f1115;
+  --bg-soft: #15181e;
+  --surface: #171a20;
+  --surface-raised: #1c2027;
+  --surface-hover: #232831;
+  --border: rgba(255, 255, 255, 0.09);
   /* Quieter than --border, for edges that separate rather than outline: a card
    * on a surface, a row in a list. --border stays for things that must read as
    * a boundary (inputs, focus targets). */
-  --border-subtle: rgba(255, 255, 255, 0.055);
+  --border-subtle: rgba(255, 255, 255, 0.06);
   /* One reading column for every page view. Before this each screen picked its
    * own (920 for the settings tab strip, 1016 for the settings cards, 1016 for
    * memory) -- two panes of the same page had different widths. */
-  --content-max: 960px;
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text: #f2f2f3;
-  --text-secondary: #b4b4b8;
+  --content-max: 1120px;
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text: #f3f5f8;
+  --text-secondary: #b8c0cc;
   /* Muted still has to be read. At #77777e it landed on 3.55:1 over a card
    * (rgb(34,35,36)) and 4.25:1 over the page -- both under the 4.5:1 that the
    * 10-13px text wearing it needs. Lifted until it clears that on the darker
    * of the two surfaces. */
-  --text-muted: #8f8f97;
-  --primary: #f4f4f5;
-  --primary-soft: rgba(244, 244, 245, 0.105);
-  --primary-border: rgba(244, 244, 245, 0.28);
+  --text-muted: #8b94a3;
+  /* Interaction is the accent, including framework controls that read
+   * --primary (switches, selected states, progress). Neutral text stays neutral;
+   * colour means "this is the current action", not "this component is a tag". */
+  --primary: var(--accent);
+  --primary-soft: var(--accent-soft);
+  --primary-border: color-mix(in srgb, var(--accent) 42%, transparent);
   /* What a message you wrote looks like.
    *
    * The bubble used to be `--primary` -- a filled block in the accent colour.
@@ -102,8 +105,8 @@
    * most visible thing on the element, so it gets its own token at full opacity.
    * Measured on the page background: 11.9:1. */
   --focus-ring: #c8c8ce;
-  --green: #d4d4d8;
-  --green-soft: rgba(212, 212, 216, 0.12);
+  --green: #74c69d;
+  --green-soft: rgba(116, 198, 157, 0.12);
   --red: #f0a3a3;
   --red-soft: rgba(240, 163, 163, 0.12);
   --amber: #d6c7a3;
@@ -123,8 +126,22 @@
   --accent-strong: #c3d8fa;
   --accent-soft: rgba(164, 194, 244, 0.14);
   --accent-contrast: #182234;
-  --shadow: 0 24px 70px rgba(0, 0, 0, 0.26);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
   --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.25);
+
+  /* Interface type and spacing. Chat prose keeps its own user setting; these
+   * are the workspace's five roles, not a sixth chat size. */
+  --font-meta: 12px;
+  --font-secondary: 13px;
+  --font-body: 14px;
+  --font-title: 16px;
+  --font-page: 22px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
 
   /* How big the conversation's prose is.
    *
@@ -147,22 +164,22 @@ html[data-theme='light'] {
   color-scheme: light;
   /* Real values from 10-secondary-glass.css, which used to override this block
    * the same way it overrode the dark one. See the dark theme's note. */
-  --bg: #eef0f2;
-  --bg-soft: rgba(255, 255, 255, 0.72);
-  --surface: rgba(255, 255, 255, 0.62);
-  --surface-raised: rgba(255, 255, 255, 0.78);
-  --surface-hover: rgba(17, 18, 21, 0.065);
-  --border: rgba(17, 18, 21, 0.11);
+  --bg: #f5f6f8;
+  --bg-soft: #eef0f4;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-hover: #eef1f5;
+  --border: rgba(15, 23, 42, 0.12);
   --border-subtle: rgba(17, 18, 21, 0.08);
   --border-strong: rgba(17, 18, 21, 0.2);
-  --text: #18181b;
-  --text-secondary: #52525b;
+  --text: #172033;
+  --text-secondary: #475467;
   /* Same story in light: #85858d gave 3.56:1 on the card and 3.20:1 on the
    * page. */
-  --text-muted: #666670;
-  --primary: #202124;
-  --primary-soft: rgba(32, 33, 36, 0.08);
-  --primary-border: rgba(32, 33, 36, 0.2);
+  --text-muted: #667085;
+  --primary: var(--accent);
+  --primary-soft: var(--accent-soft);
+  --primary-border: color-mix(in srgb, var(--accent) 42%, transparent);
   /* See the dark theme's note. #eff6ff is pi-web's own light tint; the border
    * is the accent at 20%, which is what keeps the tint from looking like a
    * disabled state. */
@@ -171,8 +188,8 @@ html[data-theme='light'] {
   --assistant-bubble: transparent;
   /* See the dark theme's note: 22% black measured 2.3:1 as a focus ring. */
   --focus-ring: #3f3f46;
-  --green: #52525b;
-  --green-soft: rgba(82, 82, 91, 0.1);
+  --green: #16794c;
+  --green-soft: rgba(22, 121, 76, 0.1);
   /* #a16262 measured 4.17:1 as 11px text on its own 10% tint -- under the 4.5
    * that size needs. Darkened until it clears it: 5.35:1 on the same tint. */
   --red: #8f4f4f;
@@ -185,7 +202,7 @@ html[data-theme='light'] {
   --accent-strong: #1d4ed8;
   --accent-soft: rgba(36, 91, 206, 0.1);
   --accent-contrast: #ffffff;
-  --shadow: 0 24px 70px rgba(32, 33, 36, 0.12);
+  --shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
   --shadow-soft: 0 1px 2px rgba(39, 39, 42, 0.06);
 }
 
@@ -225,6 +242,8 @@ body {
   background: var(--bg);
   background-image: none;
   color: var(--text);
+  font-size: var(--font-body);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

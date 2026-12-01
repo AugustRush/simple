@@ -1,21 +1,10 @@
-/* The shell after the sidebar: one bar, one screen, two drawers.
- *
- * Why this partial exists rather than edits in 02/03
- * --------------------------------------------------
- * The old shell was a 260px column that owned the brand, the navigation, the
- * thread list and the footer utilities, with the main area beside it. What is
- * left is a single top bar plus two edge drawers (threads on the left, board on
- * the right), so the rules that describe it are a small, self-contained layer --
- * and it has to load after 03/09, which still carry the old content height.
- *
- * The height is the one thing that must not drift: `.app-content` is
- * `calc(100vh - <bar>)`, the board drawer offsets itself by the same number, and
- * a bar that changes height leaves either a strip of page showing under a drawer
- * or a drawer covering the button that opens it.
+/* The application shell: one top bar, one conversation, shared workspace
+ * navigation and the content frame. The height token is the single source for
+ * both the bar and the area below it, including the two-row mobile layout.
  */
 
 :root {
-  --topbar-height: 56px;
+  --topbar-height: 60px;
 }
 
 .app-shell-flat {
@@ -27,16 +16,11 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--space-5);
   height: var(--topbar-height);
-  padding: 0 14px 0 10px;
-  border-bottom: 1px solid var(--border);
-  /* The same glass the composer and the drawers use, so the bar and the app
-     below it read as one surface system rather than a chrome strip bolted onto
-     a page. Opaque var(--bg) here was the one flat slab left in the shell. */
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  padding-inline: var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg);
   color: var(--text) !important;
 }
 
@@ -47,121 +31,287 @@
 
 .topbar-left {
   display: flex;
+  flex: 1 1 auto;
   align-items: center;
   gap: 10px;
   min-width: 0;
 }
 
-/* The mark is the way home, so it is a button -- a logo that looks clickable and
-   is not is the kind of thing a person tries once and stops trusting. */
 .topbar-brand {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-control);
-  /* A filled mark, not an outlined box: every modern app icon is a filled
-     squircle, and a bordered square at 30px read as a checkbox that wandered
-     into the corner. The same accent the send button and the user's own words
-     carry — three places, one colour, and the app has an identity. */
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+  background: var(--accent);
   color: var(--accent-contrast);
   font-size: 16px;
   cursor: pointer;
-  transition: transform .15s ease, filter .15s ease;
+  transition: transform 150ms ease, filter 150ms ease;
 }
+
 .topbar-brand:hover { filter: brightness(1.08); }
 .topbar-brand:active { transform: scale(0.94); }
 .topbar-brand:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .topbar-title { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-.topbar-title .page-title { color: var(--text); font-size: 13px; font-weight: 600; line-height: 1.3; }
-.topbar-title .page-subtitle { color: var(--text-muted); font-size: 11px; line-height: 1.3; }
+.topbar-title .page-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.topbar-title .page-subtitle {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-/* The bar's own buttons: same type size, same colour, one hover. `aria-current`
-   marks the page you are on without a second colour. */
-.header-right { display: flex; align-items: center; gap: 6px; }
+.header-right { display: flex; align-items: center; gap: var(--space-3); flex: 0 0 auto; }
 .header-right .ant-btn {
   color: var(--text-secondary);
-  font-size: 12px;
-  padding: 0 10px;
-  border-radius: 999px !important;
-  transition: color .15s ease, background-color .15s ease;
+  font-size: 13px;
+  padding: 0 12px;
+  border-radius: var(--radius-control) !important;
+  transition: color 150ms ease, background-color 150ms ease;
 }
 .header-right .ant-btn:hover { color: var(--text); background: var(--surface-hover); }
-/* The page you are on: a pill with a full-opacity edge rather than a second
-   background — two stacked translucencies over glass read as a smudge. */
-.header-right .ant-btn[aria-current='page'] {
-  color: var(--text);
-  background: var(--surface-hover);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
-}
-.header-threads.ant-btn { padding: 0 6px; }
 .topbar-back.ant-btn { color: var(--text-secondary); }
-.topbar-more.ant-btn { color: var(--text-secondary); }
+.topbar-more:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-/* Threads, on the same edge as the board and for the same reason: a list you
-   pull out, not a column that charges every screen for a decision made once. */
+/* Destinations are visible tools, not a menu of hidden pages. The one
+ * conversation is reached through the brand, so it needs no sixth tab. */
+.workspace-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  background: var(--bg-soft);
+}
 
-/* ── the agent's screen ─────────────────────────────────────────────────────
-   Two states, one page: the conversation (with a strip of background above it),
-   or the landing (a box and the record). */
+.workspace-nav button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-xs);
+  padding: 0 11px;
+  border: 0;
+  border-radius: var(--radius-chip);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.workspace-nav button:hover { color: var(--text); background: var(--surface-hover); }
+.workspace-nav button.active {
+  color: var(--text);
+  background: var(--surface-raised);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.workspace-nav button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
+/* ── the status panel in the bar ────────────────────────────────────────────
+ * A glance, not a visit: how much is running, how much is waiting on the
+ * person, how much is queued. It replaced a badge that said the same thing in
+ * one number, and it opens the board (now a page) when clicked.
+ *
+ * One dot per fact, coloured by urgency rather than by category: what needs a
+ * person is amber, what is moving is the accent, what is queued is quiet. A
+ * row of four differently-coloured dots would be a legend to learn.
+ */
+.status-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: var(--control-xs);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.status-panel:hover {
+  background: var(--surface-hover);
+}
+.status-panel:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.status-panel-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.status-panel-item i {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--text-muted);
+}
+.status-panel-item.is-waiting i { background: var(--amber); }
+.status-panel-item.is-running i {
+  background: var(--accent);
+  /* The one thing that moves: something is happening right now. */
+  animation: status-panel-pulse 1.6s ease-in-out infinite;
+}
+.status-panel-item.is-parked i { background: var(--text-secondary); }
+.status-panel-item.is-scheduled i { background: var(--border-strong); }
+.status-panel-count {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.status-panel-label { color: var(--text-muted); }
+@keyframes status-panel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .status-panel-item.is-running i { animation: none; }
+}
+
+/* ── the agent's screen ───────────────────────────────────────────────────── */
 .home-room { display: flex; flex-direction: column; height: 100%; }
 .home-room-thread { flex: 1 1 auto; min-height: 0; }
-/* The one moment with no conversation: the boot request has not answered yet.
-   A skeleton, not a landing page -- there is nothing here to click. */
 .home-boot { max-width: 860px; margin: 40px auto 0; padding: 0 24px; opacity: .7; }
 
-/* ── management pages ───────────────────────────────────────────────────────
-   The sidebar used to give these pages a right edge for free. Without it the
-   content ran the full width of the window, so a row put its label at x=32 and
-   its control at x=1400 with 1300px of nothing between -- the "layout looks
-   wrong" that is really "there is no column". A fixed measure, centred, gives
-   every one of them the same reading shape as the settings page already had. */
-.page-view.schedules-view,
-.page-view.memory-view,
-.page-view.settings-view {
-  width: 100%;
-  max-width: 1080px;
-  margin: 0 auto;
+/* ── management pages ─────────────────────────────────────────────────────── */
+.page-view {
+  height: 100%;
+  padding: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
 }
-.settings-view .settings-grid { max-width: none; }
 
-/* ── one focus ring for antd controls ───────────────────────────────────────
-   antd draws its own at 3px with a 1px offset. On a solid primary that offset
-   leaves no air between ring and fill, so it reads as a *second border* rather
-   than a focus indicator -- and it is not a keyboard-only affair: antd returns
-   focus to the button that opened a modal, which Chromium treats as
-   `:focus-visible`, so a mouse click leaves the ring on screen. Measured on the
-   memory toolbar: `outline: 3px solid rgb(82,82,83); offset 1px` around the
-   dark 新增记忆 pill, right after clicking it.
+.page-container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-6) var(--space-6) 64px;
+}
 
-   Every hand-written control in this app already uses one ring -- 2px of
-   --focus-ring at a 2px offset. antd controls now use the same one. */
+.workspace-header { margin-bottom: var(--space-5); }
+.workspace-header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 34px;
+}
+.workspace-header h1 {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--font-page);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.workspace-header-description {
+  max-width: 72ch;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: var(--font-body);
+  line-height: 1.6;
+}
+.workspace-header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+}
+.workspace-header-actions .ant-btn { height: var(--control-sm); font-size: 13px; }
+
+/* Settings actions stay with the reader without a viewport-positioned Affix.
+ * The sticky element is inside the same scrolling column as the cards, so its
+ * width and inset cannot drift at intermediate window sizes. */
+.workspace-header.is-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -16px 0 8px;
+  padding-block: 16px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ── one focus ring for antd controls ─────────────────────────────────────── */
 html[data-input='keyboard'] .ant-btn:focus-visible,
 html[data-input='keyboard'] .ant-input:focus-visible,
 html[data-input='keyboard'] .ant-select-selector:focus-visible {
   outline: 2px solid var(--focus-ring) !important;
   outline-offset: 2px !important;
 }
-/* A pointer is not an affordance that needs a ring: the click was visible
-   enough. `data-input` is set in main.tsx -- see the note there for why
-   `:focus-visible` alone leaves a ring on a button that was clicked. */
 html[data-input='pointer'] .ant-btn:focus-visible,
 html[data-input='pointer'] .ant-input:focus-visible,
 html[data-input='pointer'] .ant-select-selector:focus-visible {
   outline: none !important;
 }
 
-/* ── one press for every antd button ─────────────────────────────────────────
-   antd's buttons have hover states and no press state, so the most common
-   gesture in the app got no feedback: a click looked like a hover until the
-   result arrived. One rule, the same dip every hand-written control here
-   already uses (see the icon-button block in 12-sessions). Disabled buttons
-   are excluded — they have nothing to press. */
-.ant-btn:not(:disabled):active {
-  transform: translateY(1px) scale(0.985);
+/* Every button has the same press feedback. Disabled controls have nothing to
+ * press and are excluded. */
+.ant-btn:not(:disabled):active { transform: translateY(1px) scale(0.985); }
+
+/* ── responsive ──────────────────────────────────────────────────────────── */
+@media (max-width: 860px) {
+  .status-panel-label { display: none; }
+}
+
+@media (max-width: 720px) {
+  :root { --topbar-height: 108px; }
+
+  /* The navigation is a second row of the bar, not an item inside the
+   * right-hand action group. Grid lets .header-right expose its children as
+   * direct rows without changing the desktop DOM or duplicating controls. */
+  .app-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 40px 42px;
+    gap: 8px var(--space-3);
+    padding: 8px var(--space-4);
+  }
+
+  .topbar-left { grid-column: 1; grid-row: 1; }
+  .header-right { display: contents; }
+  .topbar-more { grid-column: 2; grid-row: 1; justify-self: end; }
+  .status-panel { display: none; }
+
+  .workspace-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    padding: 2px;
+  }
+  .workspace-nav button {
+    flex: 1 1 0;
+    width: auto;
+    gap: 4px;
+    height: var(--control-sm);
+    padding: 0 4px;
+    font-size: 12px;
+  }
+  .workspace-nav button span { display: inline; }
+  .workspace-nav button .anticon { display: none; }
+
+  .page-container { padding: var(--space-5) var(--space-4) 48px; }
+  .page-view { scrollbar-gutter: auto; }
 }

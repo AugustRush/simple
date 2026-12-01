@@ -104,19 +104,6 @@
     padding: 0 10px 10px;
   }
 
-  .page-view {
-    padding: 20px 14px 30px;
-  }
-
-  .page-head {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .page-head .ant-space,
-  .page-head .ant-input {
-    width: 100% !important;
-  }
 }
 
 /* Shared workspace search control. */
@@ -138,8 +125,4 @@
 .workspace-search .ant-input-prefix {
   color: var(--text-muted);
   margin-inline-end: 8px;
-}
-
-.plugins-view .page-head {
-  align-items: center;
 }

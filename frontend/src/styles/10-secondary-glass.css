@@ -46,18 +46,8 @@
   box-shadow: none;
 }
 
-.page-view {
-  padding-top: 30px;
-}
 
-.page-head {
-  margin-bottom: 26px;
-}
 
-.page-head h2 {
-  font-size: 21px;
-  letter-spacing: -0.02em;
-}
 
 .ant-card .ant-card-head {
   min-height: 52px;
@@ -204,9 +194,6 @@ html[data-theme='light'] body {
   padding: 12px 14px 16px;
 }
 
-.page-view {
-  padding: 34px 32px 44px;
-}
 
 .page-head h2 {
   font-size: 24px;
@@ -378,14 +365,6 @@ html[data-theme='light'] .global-search-modal .ant-modal-content {
   .app-shell {
     gap: 0;
     padding: 0;
-  }
-
-  /* The bar gets shorter on a phone, so the token it is measured by has to
-   * change with it -- `.app-content` (15-shell.css) subtracts
-   * `var(--topbar-height)`, and setting only the height here would leave a 2px
-   * band of page under every screen. */
-  :root {
-    --topbar-height: 58px;
   }
 
   .chat-inner {

@@ -172,20 +172,8 @@ def page(browser, live_gateway):
 
 
 def open_page(page, label: str) -> None:
-    """Go to a page the way a person does: the bar if it is on the bar, else ⋯.
-
-    The sidebar is gone. 线程 / 自动化 / 看板 are on the bar because they are the
-    pages somebody moves between while working; everything else is opened from
-    the menu. A test that only knew one of the two would pass while the entry it
-    was supposed to be testing had moved.
-    """
-    on_bar = page.locator(".header-right .ant-btn", has_text=label)
-    if on_bar.count():
-        on_bar.first.click()
-        return
-    page.locator(".topbar-more").click()
-    page.wait_for_selector(".ant-dropdown-menu-item", timeout=10_000)
-    page.locator(".ant-dropdown-menu-item", has_text=label).first.click()
+    """Go to a page through its visible workspace navigation."""
+    page.locator(".workspace-nav button", has_text=label).first.click()
 
 
 def test_the_shell_renders_without_javascript_errors(page):
@@ -203,8 +191,8 @@ def test_the_shell_renders_without_javascript_errors(page):
     assert page.locator(".topbar-more").is_visible()
     page.locator(".topbar-more").click()
     page.wait_for_selector(".ant-dropdown-menu-item", timeout=10_000)
-    assert page.locator(".ant-dropdown-menu-item", has_text="记忆").count() == 1
-    assert page.locator(".ant-dropdown-menu-item", has_text="设置").count() == 1
+    assert page.locator(".ant-dropdown-menu-item", has_text="命令与导航").count() == 1
+    assert page.locator(".ant-dropdown-menu-item", has_text="跟随系统").count() == 1
     # 扩展 and 自主 were pages here; both were content another screen already
     # owns (设置 and 看板). A destination that is not a place you go is what made
     # this app feel bigger than it is.
@@ -394,7 +382,7 @@ def test_creating_an_automation_is_a_conversation(page):
     page.wait_for_selector(".schedule-tabs", timeout=20_000)
 
     # One entry, and it says what it does.
-    create = page.locator(".schedule-page-head button:has-text('对话新建')")
+    create = page.locator(".workspace-header button:has-text('对话新建')")
     assert create.count() == 1, create.count()
     create.first.click()
 
@@ -456,9 +444,8 @@ def test_the_board_shows_what_it_would_do(page, live_gateway):
         store.close()
 
     page.goto(page.url.split("#")[0], wait_until="networkidle")
-    # The 看板 button, and not a route: there is no URL for this panel, because it
-    # is a control you open on whatever screen you are on.
-    page.locator(".header-board").click()
+    # Open 看板 through the shared workspace navigation.
+    page.locator(".workspace-nav button", has_text="看板").click()
     page.wait_for_selector(".panel-card-proposal", timeout=20_000)
 
     # By text, not by position: another test in this module seeds its own
@@ -598,27 +585,24 @@ def test_the_app_opens_the_one_conversation(page):
     )
     assert page.locator(".home-timeline-row").count() == 0
 
-    # Navigation is one bar plus a menu, not a column.
+    # Navigation is one shared list in the bar, not a column or a menu of
+    # duplicated destinations.
     assert page.locator(".app-sider").count() == 0, "the sidebar is gone"
-    bar = [
-        page.locator(".header-right .ant-btn").nth(i).inner_text().strip()
-        for i in range(page.locator(".header-right .ant-btn").count())
+    labels = [
+        page.locator(".workspace-nav button").nth(i).inner_text().strip()
+        for i in range(page.locator(".workspace-nav button").count())
     ]
-    assert {"自动化", "看板"} <= set(bar), bar
-    # 线程 is gone with the concept it named: there is one conversation, so a list
-    # of conversations to switch between had nothing to list.
-    assert "线程" not in bar, bar
+    assert labels == ["看板", "记忆", "自动化", "能力", "设置"], labels
+    assert "线程" not in labels and "会话管理" not in labels
     page.locator(".topbar-more").click()
     page.wait_for_selector(".ant-dropdown-menu-item", timeout=10_000)
-    labels = [
+    menu_labels = [
         page.locator(".ant-dropdown-menu-item").nth(i).inner_text().strip()
         for i in range(page.locator(".ant-dropdown-menu-item").count())
     ]
-    assert "记忆" in labels and "设置" in labels, labels
-    assert "会话管理" not in labels, labels
-    assert "对话" not in labels, labels
-    assert "自动化" not in labels and "线程" not in labels, labels
-    assert "搜索线程" not in labels, "a search over thread titles has nothing left to search"
+    assert "命令与导航" in menu_labels, menu_labels
+    assert "记忆" not in menu_labels and "设置" not in menu_labels
+    assert "搜索线程" not in menu_labels, "a search over thread titles has nothing left to search"
     page.keyboard.press("Escape")
     assert page.errors == [], page.errors
 
@@ -712,7 +696,7 @@ def test_the_board_answers_a_proposal_where_it_shows_it(page, live_gateway):
     # The board is behind the header's 看板 button now, closed by default: a 380px
     # rail that appears before anybody asks takes a quarter of the window from the
     # thing they came for.
-    page.locator(".header-board").click()
+    page.locator(".workspace-nav button", has_text="看板").click()
     page.wait_for_selector(".panel-card-proposal", timeout=20_000)
 
     # The panel opens on one sentence, then draws only the groups that have
@@ -847,7 +831,7 @@ def test_the_board_shows_a_goal_it_is_working_on(page, live_gateway):
         pass
 
     page.goto(page.url.split("#")[0], wait_until="networkidle")
-    page.locator(".header-board").click()
+    page.locator(".workspace-nav button", has_text="看板").click()
     page.wait_for_selector(".panel-row-working", timeout=20_000)
 
     row = page.locator(".panel-row-working", has_text="整理成一份清单")
@@ -914,7 +898,7 @@ def test_a_board_card_opens_its_task(page, live_gateway):
         store.close()
 
     page.goto(page.url.split("#")[0], wait_until="networkidle")
-    page.locator(".header-board").click()
+    page.locator(".workspace-nav button", has_text="看板").click()
     page.wait_for_timeout(600)
     card = page.locator(".panel-card-attention").filter(has_text="看板测试任务")
     card.first.wait_for(timeout=20_000)
@@ -928,4 +912,43 @@ def test_a_board_card_opens_its_task(page, live_gateway):
     # the first one would report the panel's title as the task's.
     title = page.locator(".ant-drawer-open .ant-drawer-title").first.inner_text()
     assert "看板测试任务" in title, title
+    assert page.errors == [], page.errors
+
+
+
+def test_workspace_pages_share_one_column_and_never_overflow(page):
+    """The visual system's structural contract, measured in a real browser."""
+    for width, height in ((1440, 900), (900, 700), (390, 844)):
+        page.set_viewport_size({"width": width, "height": height})
+        edges = []
+        for route in ("board", "memory", "schedules", "capabilities", "settings"):
+            page.goto(page.url.split("#")[0] + f"#/{route}", wait_until="networkidle")
+            page.wait_for_selector(".page-container", timeout=20_000)
+            layout = page.evaluate("""() => {
+              const box = document.querySelector('.page-container').getBoundingClientRect();
+              return {
+                left: box.left,
+                right: box.right,
+                overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                title: document.querySelector('.workspace-header h1')?.textContent,
+              };
+            }""")
+            assert layout["overflow"] == 0, (width, route, layout)
+            assert layout["title"], (width, route, "missing page title")
+            edges.append(round(layout["left"]))
+        assert len(set(edges)) == 1, (width, edges)
+
+
+def test_settings_actions_remain_reachable_while_the_page_scrolls(page):
+    """The sticky header is measured against the scrolling column, not guessed."""
+    page.goto(page.url.split("#")[0] + "#/settings", wait_until="networkidle")
+    page.wait_for_selector(".workspace-header.is-sticky", timeout=20_000)
+    page.locator(".settings-view").evaluate("element => { element.scrollTop = 1200; }")
+    page.wait_for_timeout(100)
+    visible = page.evaluate("""() => {
+      const view = document.querySelector('.settings-view').getBoundingClientRect();
+      const button = document.querySelector('.settings-save-button').getBoundingClientRect();
+      return button.top >= view.top && button.bottom <= view.bottom;
+    }""")
+    assert visible, "the save action scrolled out of its own page"
     assert page.errors == [], page.errors

@@ -37,6 +37,7 @@
  */
 
 import type { AppCtx } from '../app/AppCtx'
+import { PageContainer, PageHeader } from '../components/PageContainer'
 import type { BoardCard, WorkingRow } from '../types'
 import { relativeTime } from '../lib/format'
 import { Button, Popconfirm, Tag } from 'antd'
@@ -336,9 +337,11 @@ export function renderBoardPage(ctx: AppCtx) {
 
   return (
     <div className="page-view board-page">
-      <p className="page-lead">
-        它在跑什么、在等什么、欠你什么。这里只有还没结束的事——做完的会出现在对话里。
-      </p>
+      <PageContainer>
+      <PageHeader
+        title="看板"
+        description="它在跑什么、在等什么、欠你什么。这里只有还没结束的事——做完的会出现在对话里。"
+      />
       <div className="panel-body">
       {nothingToDo ? (
         <div className="panel-empty">
@@ -495,6 +498,7 @@ export function renderBoardPage(ctx: AppCtx) {
 
         <PanelRecord ctx={ctx} />
       </div>
+      </PageContainer>
     </div>
   )
 }

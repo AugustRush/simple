@@ -4,10 +4,10 @@ import { useRef, useState } from 'react'
 import type { AppCtx } from '../app/AppCtx'
 import type { ProviderFieldSpec } from '../types'
 import { thinkingEffortOf } from '../lib/format'
+import { PageContainer, PageHeader } from '../components/PageContainer'
 import { applyChatFontSize, CHAT_FONT_SIZES, type ChatFontSize } from '../lib/chatFont'
 import { CheckCircleFilled, DownloadOutlined, ReloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
-  Affix,
   Button,
   Card,
   Col,
@@ -618,13 +618,11 @@ export function createSettingsView(ctx: AppCtx) {
   const { activateProvider, applyToken, config, configText, feishuChats, loadFeishuChats, deleteProvider, form, handleSettingsFormChange, jsonStatus, loadingView, messageApi, providerBusy, providerFields, resetSettings, saveProvider, saveSettings, sendShortcut, chatFontSize, setChatFontSize, setConfigText, setSendShortcut, setSettingsDirty, settingsDirty, notifyTesting, testNotification, importing, importArchive, settingsModelOptions, setTokenDraft, testProvider, thinkingEffortOptions, tokenDirty, tokenDraft } = ctx
 
 
-  // The save controls must survive a scroll: the page is longer than the
-  // viewport once a few providers are present, and the controls used to scroll
-  // away with the header -- so a person who had edited the model at the bottom
-  // had to hunt for the way to keep it. The Affix holds the controls at the
-  // top of the scrolling column, not the window (the column is the scroller).
-  const scrollRef = useRef<HTMLDivElement | null>(null)
-
+  // Save controls scroll with the page header. They are page actions, not a
+  // floating toolbar: pinning them requires calculating an inset against a
+  // viewport that is not the scrolling element, which used to misalign them
+  // between 769 and 1079px. The page header is now a real sticky bar inside the
+  // same scrolling column, so the action row follows the content exactly.
   const importInputRef = useRef<HTMLInputElement | null>(null)
 
   const renderSettings = () => {
@@ -633,25 +631,13 @@ export function createSettingsView(ctx: AppCtx) {
     const unsaved = settingsDirty || tokenDirty
     const blocked = settingsDirty && !jsonStatus.valid
     return (
-    <div className="page-view settings-view" ref={scrollRef}>
-      {/* The bar above names the page; this row carries the one sentence that
-          describes it and the save controls, not a second copy of the title. */}
-      {/* No page-level lead: the topbar subtitle already says what this page
-          is, and two sentences saying it 40px apart read as a page that cannot
-          decide what it is. The head carries the save controls only -- and on a
-          panel with nothing to save it is not rendered at all: `.settings-page-head`
-          draws a bottom rule, so an empty one left a 1px line across the page. */}
-      <div className="page-head settings-page-head">
-        <Affix
-          className="settings-affix"
-          target={() => scrollRef.current}
-          offsetTop={0}
-        >
-          {/* The save controls belong to the panels that have anything to
-              save, and stay visible from any panel while something is pending
-              -- switching tabs must never hide the fact that the model form has
-              unsaved edits. */}
-          <div className="settings-affix-bar">
+    <div className="page-view settings-view">
+      <PageContainer>
+        <PageHeader
+          sticky
+          title="设置"
+          description="模型、频道与运行偏好。修改只作用于当前这台机器。"
+          actions={(
             <Space>
               <span className={`save-state ${unsaved ? 'dirty' : ''} ${blocked ? 'blocked' : ''}`}>
                 <span className="save-state-dot" />
@@ -674,9 +660,8 @@ export function createSettingsView(ctx: AppCtx) {
                 保存设置
               </Button>
             </Space>
-          </div>
-        </Affix>
-      </div>
+          )}
+        />
 
       {loadingView ? (
         <Skeleton active paragraph={{ rows: 10 }} />
@@ -1021,6 +1006,7 @@ export function createSettingsView(ctx: AppCtx) {
           </Card>
         </div>
       )}
+      </PageContainer>
     </div>
     )
   }

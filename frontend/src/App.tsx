@@ -1,4 +1,4 @@
-import { ArrowLeftOutlined, CheckOutlined, CodeOutlined, SearchOutlined, MoreOutlined, RobotOutlined, SafetyCertificateOutlined, SettingOutlined } from '@ant-design/icons'
+import { ArrowLeftOutlined, CheckOutlined, CodeOutlined, SearchOutlined, MoreOutlined, RobotOutlined, SafetyCertificateOutlined } from '@ant-design/icons'
 import type { MenuProps } from 'antd'
 import { Button, ConfigProvider, Dropdown, Layout, Modal, theme } from 'antd'
 import type { ThemePreference } from './lib/theme'
@@ -16,6 +16,7 @@ import { renderMemory } from './views/memory'
 import { renderSchedules } from './views/automation'
 import { createSettingsView } from './views/settings'
 import { renderCapabilities } from './views/extensions'
+import { WorkspaceNav } from './components/PageContainer'
 
 import { useUi } from './hooks/useUi'
 import { useApiClient } from './hooks/useApiClient'
@@ -358,17 +359,8 @@ function App() {
     : pageMeta[view] || pageMeta.home
 
   const topbarMenu: MenuProps['items'] = [
-    ...navItems.filter(item => item.key !== 'home' && item.key !== 'schedules'),
+    { key: 'command', icon: <CodeOutlined />, label: '命令与导航' },
     { type: 'divider' },
-    { key: 'settings', icon: <SettingOutlined />, label: '设置' },
-    // Three answers, not a toggle. `system` is what most people actually want --
-    // a laptop that dims at sunset should take the app with it -- and a toggle
-    // cannot express it. The check mark is the current preference, which is a
-    // different fact from which theme is showing (under `system` the showing one
-    // changes without the preference changing).
-    // A group, not a submenu: the three answers are visible the moment the menu
-    // opens. A submenu made the most-changed setting in the app a two-click
-    // detour, and there are only three answers -- nothing to hide.
     {
       type: 'group',
       label: '主题',
@@ -381,6 +373,10 @@ function App() {
   ]
 
   const handleTopbarMenu: MenuProps['onClick'] = ({ key }) => {
+    if (key === 'command') {
+      setCommandPaletteOpen(true)
+      return
+    }
     if (key.startsWith('theme:')) {
       chooseTheme(key.slice('theme:'.length) as ThemePreference)
       return
@@ -397,16 +393,14 @@ function App() {
       theme={{
         algorithm: resolvedTheme === 'dark' ? theme.darkAlgorithm : theme.defaultAlgorithm,
         token: {
-          colorPrimary: resolvedTheme === 'dark' ? '#e4e4e7' : '#27272a',
-          colorInfo: resolvedTheme === 'dark' ? '#d4d4d8' : '#52525b',
-          colorSuccess: resolvedTheme === 'dark' ? '#d4d4d8' : '#52525b',
+          colorPrimary: resolvedTheme === 'dark' ? '#a4c2f4' : '#245bce',
+          colorInfo: resolvedTheme === 'dark' ? '#a4c2f4' : '#245bce',
+          colorSuccess: resolvedTheme === 'dark' ? '#74c69d' : '#16794c',
           colorWarning: resolvedTheme === 'dark' ? '#d6c7a3' : '#806f4b',
           colorError: resolvedTheme === 'dark' ? '#f0a3a3' : '#a16262',
-          // 10, not antd's 6: the surfaces here are glassy (see 10-secondary-
-          // glass.css) and a 6px corner on a translucent card pinches the glass
-          // into a hard point. 10px reads as one soft sheet; controls inherit
-          // it and stay visibly rounder than the cards they sit in.
-          borderRadius: 10,
+          // Controls sit inside 12px cards, so their corner is one step tighter.
+          // This is --radius-control from 01-theme-tokens.css.
+          borderRadius: 8,
           // One control height for every control, and the same scale the
           // stylesheets use. Raising only `Button` to 38 left
           // Input/Select/InputNumber/DatePicker at antd's 32, so any row holding
@@ -448,22 +442,18 @@ function App() {
     >
       {contextHolder}
       <Layout className="app-shell app-shell-flat">
-        {/* One bar, not a column. The app's day-to-day surface is one screen --
-            the agent -- so navigation is the exception: two pages in a menu, and
-            threads / the board in drawers that open when you want them. A 260px
-            sidebar charged every screen for six entries, five of which are
-            opened once a week. */}
+        {/* One bar, one conversation. The five workspace destinations are
+            visible navigation; the menu holds utilities rather than duplicate
+            links to the same pages. */}
         <Header className="app-topbar">
           <div className="topbar-left">
-            {/* `pluginPage` too: a plugin page keeps `home` as its view, so this
-                button used to be hidden exactly where it was most needed. */}
-            {(view !== 'home' || pluginPage) && (
+            {pluginPage && (
               <Button
                 type="text"
                 className="topbar-back"
                 icon={<ArrowLeftOutlined />}
                 aria-label="返回"
-                onClick={() => navigateTo('home')}
+                onClick={() => openPage(null)}
               />
             )}
             <button
@@ -480,36 +470,12 @@ function App() {
             </div>
           </div>
           <div className="header-right">
-            {/* The glance: what is running, what is waiting on the person, what
-                is queued. The full board is a page of its own now. */}
             {renderStatusPanel(ctx)}
-            {/* Three entries, not eight. A menu is for the pages opened once a
-                week; the ones a person moves between while working stay on the
-                bar, where they cost a click less and, more to the point, are
-                visible -- a menu hides its contents, and a destination nobody
-                can see is a destination nobody uses. The ⋯ now holds 记忆 / 设置
-                / 搜索 / 主题 -- four things, none of which is a place you work
-                from. 扩展 and 自主 were pages here; both were content that
-                belongs to a page that already existed (设置 and 看板). */}
-            <Button
-              type="text"
-              className="header-schedules"
-              aria-current={view === 'schedules' ? 'page' : undefined}
-              onClick={() => navigateTo('schedules')}
-            >
-              自动化
-            </Button>
-            {/* The board is a page now. The glance lives in the status panel
-                beside it -- the badge that used to sit here was the same three
-                numbers, in one number. */}
-            <Button
-              type="text"
-              className="header-board"
-              aria-current={view === 'board' ? 'page' : undefined}
-              onClick={() => navigateTo('board')}
-            >
-              看板
-            </Button>
+            <WorkspaceNav
+              active={pluginPage ? '' : view}
+              items={navItems}
+              onNavigate={next => navigateTo(next)}
+            />
             <Dropdown menu={{ items: topbarMenu, onClick: handleTopbarMenu }} placement="bottomRight" trigger={['click']}>
               <Button type="text" className="topbar-more" icon={<MoreOutlined />} aria-label="更多" />
             </Dropdown>

@@ -206,9 +206,6 @@
   }
 }
 
-.settings-view .page-head {
-  align-items: flex-end;
-}
 
 .save-state {
   display: inline-flex;
@@ -265,8 +262,7 @@
 .json-status.invalid .json-status-dot {
   background: var(--red);
 }@media (max-width: 768px){
-  .skills-head,
-  .settings-view .page-head {
+  .skills-head {
     align-items: flex-start;
   }
 
@@ -297,11 +293,6 @@
 
   .skill-source {
     max-width: 140px;
-  }
-
-  .settings-view .page-head > .ant-space {
-    width: 100%;
-    justify-content: space-between;
   }
 }
 

@@ -13,6 +13,7 @@
  */
 
 import type { AppCtx } from '../app/AppCtx'
+import { PageContainer, PageHeader } from '../components/PageContainer'
 import type { MemoryEntry, MemoryFact } from '../types'
 import { relativeTime } from '../lib/format'
 import { markdownToHtml } from '../lib/markdown'
@@ -457,6 +458,11 @@ export function renderMemory(ctx: AppCtx) {
 
   return (
     <div className="page-view memory-view">
+      <PageContainer>
+      <PageHeader
+        title="记忆"
+        description="改一条，它下一轮就按新的认知来；删一条，就等于让它忘掉。"
+      />
       {/* The bar above already says 它记得的关于你的事 —— 看得见，也改得动;
           repeating it here read like the page could not decide what it was.
           This line keeps only what the subtitle does not: what an edit means. */}
@@ -554,6 +560,7 @@ export function renderMemory(ctx: AppCtx) {
           </div>
         </div>
       </Modal>
+      </PageContainer>
     </div>
   )
 }

@@ -148,28 +148,9 @@
 }
 
 /* ── the composer: one definition ───────────────────────────────────────────
- * Five partials each had a full `.composer { ... }` block: 04 (its home), 09,
- * 10, 12 and 16. Every one overrode the previous, so the box a reader saw was
- * the last one loaded -- and tuning it meant finding which of five files
- * actually won. Measured before merging: width 900, padding 0, radius 16,
- * a 1px border, `--surface` background, no backdrop filter, and the shadow from
- * 12-sessions-scheduler.
- *
- * The values below are those measured values, not a new design: this is a merge,
- * and the page must look identical afterwards. The surviving copy is here
- * because this file is named after the component.
- *
- * Two properties stay for reasons that are not about looks:
- *   min-width: 0   -- `.composer-wrap` is a grid, so its track was sized by the
- *                     widest child's max-content: measured at 375px, the footer's
- *                     chips grew this box from 355px to 465px and pushed the send
- *                     button off-screen. `min-width: 0` hands sizing back to the
- *                     container, and the context strip's own `overflow: hidden`
- *                     then clips instead of stretching.
- *   position: relative -- the positioning context for .command-popover:
- *                     anchoring to the composer box itself (rather than
- *                     .composer-wrap) keeps the popover glued to the input even
- *                     when the queue banner or task guidance card appears above.
+ * The input and its footer share one surface: the border owns the boundary,
+ * while the footer's top rule separates the text from the tools. Earlier
+ * generations stacked translucent surfaces and shadows here.
  */
 .composer {
   width: 100%;
@@ -179,15 +160,16 @@
   padding: 0;
   position: relative;
   overflow: visible;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-shell);
   background: var(--surface);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .composer:focus-within {
-  border-color: var(--primary-border);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: 0 0 0 3px var(--accent-soft), 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
 /* A pending tool approval covers the composer instead of stacking above it.
@@ -403,8 +385,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  padding: 3px 7px 7px;
+  min-height: 48px;
+  padding: 7px 9px;
+  border-top: 1px solid var(--border-subtle);
 }
 
 /* ── the send button: one definition ───────────────────────────────────────

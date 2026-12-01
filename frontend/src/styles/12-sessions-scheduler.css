@@ -200,13 +200,12 @@ html[data-theme='dark'] .settings-inline-save:disabled {
 .conversation-summary span { font-size:12px; line-height:1.35; color:var(--text-secondary, #71717a); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .conversation-summary small { margin-top:2px; color:var(--text-tertiary, #a1a1aa); font-size:10px; }
 @keyframes conversation-summary-in { from { opacity: 0; transform: translate(8px, -50%) scale(.98); } to { opacity: 1; transform: translate(0, -50%) scale(1); } }
-.schedule-page-head { align-items:center; }
 .schedule-title-row { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
 .schedule-title-row h2 { margin:0; }
 .scheduler-health { display:inline-flex; align-items:center; gap:6px; color:var(--text-muted); font-size:10px; font-weight:600; }
 .scheduler-health i { width:7px; height:7px; border-radius:50%; background:var(--text-muted); }
-.scheduler-health.online { color:#2f7a57; }
-.scheduler-health.online i { background:#43a675; box-shadow:0 0 0 3px rgba(67,166,117,.12); }
+.scheduler-health.online { color:var(--green); }
+.scheduler-health.online i { background:var(--green); box-shadow:0 0 0 3px var(--green-soft); }
 .scheduler-health.offline { color:var(--red); }
 .scheduler-health.offline i { background:var(--red); }
 /* How current the numbers below are. It sits beside the health badge because
@@ -214,8 +213,8 @@ html[data-theme='dark'] .settings-inline-save:disabled {
    running, and whether this page is still hearing from it. */
 .schedule-freshness { display:inline-flex; align-items:center; gap:6px; color:var(--text-muted); font-size:10px; font-weight:600; }
 .schedule-freshness i { width:7px; height:7px; border-radius:50%; background:var(--text-muted); }
-.schedule-freshness.live { color:#2f7a57; }
-.schedule-freshness.live i { background:#43a675; }
+.schedule-freshness.live { color:var(--green); }
+.schedule-freshness.live i { background:var(--green); }
 .schedule-freshness.stale { color:var(--amber, #b45309); }
 .schedule-freshness.stale i { background:var(--amber, #d97706); box-shadow:0 0 0 3px rgba(217,119,6,.14); }
 .schedule-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
@@ -301,11 +300,11 @@ html[data-theme='dark'] .settings-inline-save:disabled {
 .schedule-run-status-icon { display:grid; place-items:center; width:24px; height:24px; flex:0 0 24px; border-radius: var(--radius-chip); color:var(--text-muted); background:var(--surface-hover); }
 .status-running { color:#4b76a8; }
 .status-queued { color:#4b76a8; }
-.status-succeeded { color:#2f7a57; }
+.status-succeeded { color:var(--green); }
 .status-failed { color:var(--red); }
 .status-interrupted, .status-cancelled { color:#9a6b2f; }
 html[data-theme='dark'] .status-running { color:#89add7; }
-html[data-theme='dark'] .status-succeeded { color:#83c8a6; }
+html[data-theme='dark'] .status-succeeded { color:var(--green); }
 html[data-theme='dark'] .status-interrupted, html[data-theme='dark'] .status-cancelled { color:#d5ae75; }
 
 /* The row's status, as a word in the meta line rather than a pill at the far

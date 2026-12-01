@@ -32,7 +32,8 @@
 
 import { useEffect, useState } from 'react'
 import { Alert, Button, Skeleton } from 'antd'
-import { ArrowLeftOutlined, ReloadOutlined } from '@ant-design/icons'
+import { PageContainer } from '../components/PageContainer'
+import { ReloadOutlined } from '@ant-design/icons'
 
 function PluginFrame(props: {
   pageId: string
@@ -95,34 +96,20 @@ function PluginFrame(props: {
 }
 
 export function renderPluginPage(ctx: any) {
-  const { api, pluginPage, openPage, resolvedTheme, pluginPages } = ctx
+  const { api, pluginPage, resolvedTheme, pluginPages } = ctx
   const meta = (pluginPages || []).find((item: any) => item.id === pluginPage)
   const title = meta?.title || pluginPage || '插件页面'
 
-  const back = () => openPage(null)
-
   return (
     <div className="plugin-page-view">
-      <div className="plugin-page-head">
-        <Button
-          type="text"
-          className="plugin-page-back"
-          icon={<ArrowLeftOutlined />}
-          onClick={back}
-        >
-          返回
-        </Button>
-        <div className="plugin-page-title">
-          <strong>{title}</strong>
-          {meta?.description && <span>{meta.description}</span>}
-        </div>
-      </div>
+      <PageContainer className="plugin-page-container">
       <PluginFrame
         pageId={String(pluginPage)}
         theme={resolvedTheme}
         title={title}
         api={api}
       />
+      </PageContainer>
     </div>
   )
 }

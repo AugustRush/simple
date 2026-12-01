@@ -7,6 +7,7 @@ import {
   ClockCircleOutlined,
   HomeOutlined,
   SettingOutlined,
+  SwapOutlined,
 } from '@ant-design/icons'
 import { Modal } from 'antd'
 import type { CommandInfo } from '../types'
@@ -18,6 +19,18 @@ import { useSettings } from './useSettings'
 import { useAutomation } from './useAutomation'
 
 type Deps = ReturnType<typeof useUi> & ReturnType<typeof useConversations> & ReturnType<typeof useExtensions> & ReturnType<typeof useSettings> & ReturnType<typeof useAutomation>
+
+// The workspace destinations, in one list. The top bar and the command
+// palette read the same names, so a page cannot be present in one and absent
+// from the other. These are places, not tools; the one conversation is
+// reached through the brand and is not a sixth workspace tab.
+const navItems = [
+  { key: 'board', icon: <SwapOutlined />, label: '看板' },
+  { key: 'memory', icon: <BulbOutlined />, label: '记忆' },
+  { key: 'schedules', icon: <ClockCircleOutlined />, label: '自动化' },
+  { key: 'capabilities', icon: <AppstoreOutlined />, label: '能力' },
+  { key: 'settings', icon: <SettingOutlined />, label: '设置' },
+]
 
 export function useShell(deps: Deps) {
   const { activeSession, applyCommand, automationKind, automationTab, loadHome, loadAutomations, loadSessions, commandPaletteOpen, commands, composerRef, connected, connecting, input, loadPlugins, loadScheduleRuns, loadSchedulerHealth, loadSchedules, loadSettings, loadSkills, loadWorkflows, paletteQuery, resetSettings, scheduleDetailOpen, schedulerWatchful, selectedSchedule, sessions, setClock, setCommandPaletteOpen, setInput, setPaletteQuery, setView, openPage, pluginPage, settingsDirty, tokenDirty, view } = deps
@@ -297,22 +310,6 @@ export function useShell(deps: Deps) {
     )
   }, [commands, paletteQuery])
 
-  // The two places the ⋯ menu holds. Not a navigation column: the app's
-  // day-to-day surface is one screen (the agent), so what is left over is the
-  // things you visit deliberately and briefly. 扩展 and 自主 used to sit here
-  // too, and both were the same mistake in different clothes -- a destination
-  // that is not a place you *go*: the capability lists are configuration (they
-  // live on 设置 now), and a proposal is answered where it is shown (the board).
-  // A menu entry's whole job is to be a place; an entry that opens a page whose
-  // content another screen already shows is a second door into one room.
-  const navItems = [
-    // What the agent *knows*. (What it *can* do is on 设置 with the rest of the
-    // configuration, which is also where you would look to change it.)
-    { key: 'memory', icon: <BulbOutlined />, label: '记忆' },
-    // Its own destination: two lists you scan and switch, not a field you set.
-    { key: 'capabilities', icon: <AppstoreOutlined />, label: '能力' },
-  ]
-
   // The palette's own list: one index over commands and destinations, so the
   // arrow keys reach everything the palette shows. It used to print "Enter"
   // on every command while the input had no key handling at all -- Enter did
@@ -328,19 +325,22 @@ export function useShell(deps: Deps) {
 
   const paletteEntries = useMemo<PaletteEntry[]>(() => {
     const query = paletteQuery.trim().toLowerCase()
+    const terms: Record<string, string> = {
+      board: '看板 任务 状态 board tasks status',
+      memory: '记忆 memory 事实',
+      schedules: '定时任务 工作流 schedules workflows automation',
+      capabilities: '能力 插件 技能 plugins skills capabilities',
+      settings: 'settings 设置',
+    }
     const destinations = [
       { view: 'home', label: '主页', icon: <HomeOutlined />, terms: 'home 主页 首页 对话 chat' },
-      { view: 'schedules', label: '自动化', icon: <ClockCircleOutlined />, terms: '定时任务 工作流 schedules workflows automation' },
-      { view: 'memory', label: '记忆', icon: <BulbOutlined />, terms: '记忆 memory 事实' },
-      { view: 'settings', label: '设置', icon: <SettingOutlined />, terms: 'settings 设置' },
-      { view: 'board', label: '看板', icon: <AppstoreOutlined />, terms: '看板 任务 状态 board tasks status' },
-      { view: 'capabilities', label: '能力', icon: <AppstoreOutlined />, terms: '能力 插件 技能 plugins skills capabilities' },
+      ...navItems.map(item => ({ view: item.key, label: item.label, icon: item.icon, terms: terms[item.key] || item.label })),
     ].filter(item => !query || `${item.label} ${item.terms}`.toLowerCase().includes(query))
     return [
       ...paletteCommands.slice(0, 8).map(command => ({ kind: 'command' as const, key: `command:${command.name}`, command })),
       ...destinations.map(({ view, label, icon }) => ({ kind: 'nav' as const, key: `nav:${view}`, view, label, icon })),
     ]
-  }, [paletteCommands, paletteQuery])
+  }, [navItems, paletteCommands, paletteQuery])
 
   const [paletteIndex, setPaletteIndex] = useState(0)
 

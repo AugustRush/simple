@@ -17,6 +17,7 @@
  */
 
 import type { AppCtx } from '../app/AppCtx'
+import { PageContainer, PageHeader } from '../components/PageContainer'
 import {
   ApiOutlined,
   AppstoreOutlined,
@@ -26,7 +27,7 @@ import {
   SearchOutlined,
   ThunderboltOutlined,
 } from '@ant-design/icons'
-import { Button, Card, Col, Empty, Input, Row, Skeleton, Switch, Tag } from 'antd'
+import { Button, Card, Empty, Input, Skeleton, Switch, Tag } from 'antd'
 
 export function renderCapabilities(ctx: AppCtx) {
   const { copyMessage, deletePlugin, deleteSkill, extensionsTab, filteredPlugins, filteredSkills, loadingView, unavailablePlugins, pluginPages, openPage, pluginSearch, setExtensionsTab, setPluginSearch, setSkillFilter, setSkillSearch, skillFilter, skills, skillSearch, togglePlugin, toggleSkill } = ctx
@@ -105,9 +106,9 @@ export function renderCapabilities(ctx: AppCtx) {
           className="page-empty"
         />
       ) : (
-        <Row gutter={[16, 16]}>
+        <div className="capability-grid">
           {filteredPlugins.map(item => (
-            <Col xs={24} md={12} xl={8} key={item.name}>
+            <div className="capability-grid-item" key={item.name}>
               <Card className="entity-card">
                 <div className="entity-card-head">
                   <span className="entity-icon">
@@ -132,9 +133,9 @@ export function renderCapabilities(ctx: AppCtx) {
                   <code>{item.source || '-'}</code>
                 </div>
               </Card>
-            </Col>
+            </div>
           ))}
-        </Row>
+        </div>
       )}
     </>
   )
@@ -232,9 +233,11 @@ export function renderCapabilities(ctx: AppCtx) {
 
   return (
     <div className="page-view capabilities-view">
-      <p className="page-lead">
-        插件给 Agent 增加新的能力入口，技能决定这些能力怎么被调用。这一页的开关不用保存，拨完就是结果。
-      </p>
+      <PageContainer>
+      <PageHeader
+        title="能力"
+        description="插件给它增加入口，技能决定这些入口怎么被调用。开关即时生效。"
+      />
       {/* The same tab idiom as the 自动化 page, so the two multi-list screens
           read as one family. Counts on the tabs because that is where the
           reader decides which list to look at. */}
@@ -259,6 +262,7 @@ export function renderCapabilities(ctx: AppCtx) {
         </button>
       </div>
       {extensionsTab === 'plugins' ? renderPluginsBody() : renderSkillsBody()}
+      </PageContainer>
     </div>
   )
 }

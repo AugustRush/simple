@@ -342,23 +342,22 @@ def test_capabilities_is_a_destination_and_theme_is_not_a_submenu() -> None:
     assert "label: '主题'" in app
 
 
-def test_the_save_bar_covers_what_scrolls_under_it() -> None:
-    """A sticky bar that only covers its own width reads as a rendering glitch.
+def test_the_settings_actions_stay_inside_the_scrolling_column() -> None:
+    """A viewport-positioned Affix used to missalign at 769–1079px.
 
-    antd's `Affix` writes the wrapper's measured width **inline** on the fixed
-    child (`width: 305.98px`), so the opaque background covered the buttons only
-    and the provider rows showed through either side. An inline declaration is
-    outranked by exactly one thing, which is why this rule is `!important`.
+    The save bar is now a sticky page header inside the same element that
+    scrolls the cards. Its containing block is the column, not the window, so
+    there is no calculated viewport inset to drift.
     """
-    polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
-    section = polish.split(".settings-affix .ant-affix")[1][:400]
+    shell = (STYLES / "15-shell.css").read_text(encoding="utf-8")
+    section = shell.split(".workspace-header.is-sticky {")[1][:500]
 
-    assert "width: auto !important" in section
+    assert "position: sticky" in section
+    assert "top: 0" in section
     assert "background: var(--bg)" in section
-    # The wrapper itself must not be restyled: it holds the fixed child, and
-    # `display: block` on it collapsed the bar entirely (measured: top -1497).
-    wrapper = polish.split(".settings-affix {")[1][:160] if ".settings-affix {" in polish else ""
-    assert "display: block" not in wrapper
+    settings = (VIEWS / "settings.tsx").read_text(encoding="utf-8")
+    assert "<PageHeader\n          sticky" in settings
+    assert "<Affix" not in settings, "the save bar must not return to viewport positioning"
 
 
 def test_every_settings_row_uses_one_geometry() -> None:
@@ -372,19 +371,28 @@ def test_every_settings_row_uses_one_geometry() -> None:
     change than the alignment is worth -- so the guard is that *both* are given
     the same geometry: same gap, same control column, same hairline.
     """
+    import re
+
     polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
 
-    # Both row classes get the same gap and the same control column.
-    for cls in (".settings-row {", ".settings-pref {"):
-        block = polish.split(cls)[1][:400]
-        assert "gap: 24px" in block, f"{cls} has its own gap"
-        assert "min-height: 56px" in block, f"{cls} has its own row height"
+    # Both row classes get the same gap and the same control column. Anchor on
+    # the rule itself: responsive and sibling selectors also mention these names.
+    for cls in (".settings-row", ".settings-pref"):
+        match = re.search(rf"(?m)^{re.escape(cls)} \{{\n([^}}]*)\}}", polish)
+        assert match, f"{cls} has no shared geometry rule"
+        block = match.group(1)
+        assert "gap: var(--space-5)" in block, f"{cls} has its own gap"
+        assert "min-height: 64px" in block, f"{cls} has its own row height"
 
-    # The control column is what makes the right edges agree.
-    assert polish.count("min-width: 320px") >= 2
+    # The control column is what makes the right edges agree. It is declared
+    # once for the three row-control classes rather than once per class.
+    controls = re.search(r"(?m)^\.settings-pref-control,\n(?:[^}]+)\{([^}]*)\}", polish)
+    assert controls and "min-width: 300px" in controls.group(1)
     # ...and the divider is the same token in both, not --border in one and
     # --border-subtle in the other.
-    assert polish.count("border-top: 1px solid var(--border-subtle)") >= 3
+    for cls in (".settings-row + .settings-row", ".settings-pref + .settings-pref"):
+        divider = polish.split(cls + " {")[1][:120]
+        assert "border-top-color: var(--border-subtle)" in divider
 
 
 def test_a_settings_card_insets_its_content_once() -> None:
@@ -401,7 +409,7 @@ def test_a_settings_card_insets_its_content_once() -> None:
     ]
     assert any("margin-inline: 0" in block for block in rules)
     assert any("border-color: var(--border-subtle)" in block for block in rules)
-    assert any("padding: 12px 14px" in block for block in rules)
+    assert any("padding: var(--space-4)" in block for block in rules)
 
 
 def test_a_settings_row_stacks_below_the_two_column_width() -> None:
@@ -413,7 +421,7 @@ def test_a_settings_row_stacks_below_the_two_column_width() -> None:
     polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
 
     assert "@media (max-width: 720px)" in polish
-    section = polish.split("@media (max-width: 720px)")[1][:600]
+    section = polish.split("@media (max-width: 720px)")[1][:1800]
     assert ".settings-pref," in section and ".settings-row {" in section
     assert "flex-direction: column" in section
     assert "min-width: 0" in section, "the fixed control column was not released"
@@ -530,8 +538,10 @@ def test_the_palette_is_defined_in_exactly_one_file() -> None:
     One palette, in the file that owns it.
     """
     tokens = (STYLES / "01-theme-tokens.css").read_text(encoding="utf-8")
-    assert "--bg: #101112" in tokens, "dark bg"
-    assert "--bg: #eef0f2" in tokens, "light bg"
+    dark = tokens.split("html[data-theme='light']")[0]
+    light = tokens.split("html[data-theme='light']")[1]
+    assert "--bg: #0f1115" in dark, "dark bg"
+    assert "--bg: #f5f6f8" in light, "light bg"
 
     # No other partial may redefine a palette token. A themed composition can
     # still override one at a narrower selector -- that is a deliberate act, not
@@ -576,7 +586,7 @@ def test_the_topbar_height_has_one_source() -> None:
     the bar changes the token, not just the height.
     """
     shell = (STYLES / "15-shell.css").read_text(encoding="utf-8")
-    assert "--topbar-height: 56px" in shell
+    assert "--topbar-height: 60px" in shell
     assert "height: calc(100vh - var(--topbar-height))" in shell
 
     for css_file in STYLES.glob("*.css"):
@@ -767,3 +777,98 @@ def test_the_conversation_rail_keeps_its_distance_from_the_text() -> None:
     assert "var(--marker-width, 14px)" in section or "var(--marker-width, 14px)" in css
     chat = (STYLES.parent / "views" / "chat.tsx").read_text(encoding="utf-8")
     assert "? 14 : Math.max(14, 30" in chat, "the rest width is 14, not 11"
+
+
+
+def test_every_workspace_view_uses_the_shared_page_frame() -> None:
+    """The pages used to be 920, 960 and 1080px wide with five padding rules.
+
+    One container owns width and inset; a view chooses only its contents.
+    """
+    for name in ("board", "memory", "automation", "extensions", "settings"):
+        source = (VIEWS / f"{name}.tsx").read_text(encoding="utf-8")
+        assert "<PageContainer>" in source, f"{name} bypasses the shared page frame"
+        assert "<PageHeader" in source, f"{name} has no shared page header"
+
+    shell = (STYLES / "15-shell.css").read_text(encoding="utf-8")
+    assert shell.count("\n.page-view {") == 1
+    assert shell.count("\n.page-container {") == 1
+    assert "--topbar-height: 108px" in shell, "the mobile two-row bar changes the same token"
+
+
+def test_workspace_navigation_has_one_source_and_no_sidebar() -> None:
+    """A destination must not be present in the bar and absent from the menu.
+
+    The old header listed 自动化/看板 as buttons and 记忆/设置 in a dropdown;
+    the new bar renders one list, and the palette consumes that same list.
+    """
+    app = (STYLES.parent / "App.tsx").read_text(encoding="utf-8")
+    shell = (STYLES.parent / "hooks" / "useShell.tsx").read_text(encoding="utf-8")
+    nav = (STYLES.parent / "components" / "PageContainer.tsx").read_text(encoding="utf-8")
+
+    assert "items={navItems}" in app
+    assert "const navItems = [" in shell
+    assert "...navItems.map" in shell, "the palette must consume the same destinations"
+    assert "key: 'board'" in shell and "key: 'settings'" in shell
+    assert "items.map" in nav
+    assert "aria-label={label}" in nav and "title={label}" in nav
+    assert ".app-sider" not in app
+    assert "<Sider" not in app
+    assert "header-board" not in app and "header-schedules" not in app
+
+
+def test_workspace_breakpoints_release_the_fixed_control_column() -> None:
+    """The settings control column cannot be wider than a phone's row."""
+    polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
+    mobile = polish.split("@media (max-width: 720px)")[1][:1800]
+    assert ".settings-pref-control," in mobile
+    assert "min-width: 0" in mobile
+    assert ".capability-grid" in mobile
+
+    # Capability cards are a real grid, not antd Row's negative gutters.
+    assert ".capability-grid {" in polish
+    assert "repeat(auto-fill, minmax(280px, 1fr))" in polish
+    extensions = (VIEWS / "extensions.tsx").read_text(encoding="utf-8")
+    assert "<Row" not in extensions and "<Col" not in extensions
+
+
+
+def test_plugin_pages_have_one_back_affordance_and_one_title() -> None:
+    """The shell names the plugin page; the body must not repeat the header."""
+    app = (STYLES.parent / "App.tsx").read_text(encoding="utf-8")
+    plugin = (VIEWS / "plugin_page.tsx").read_text(encoding="utf-8")
+
+    assert app.count('className="topbar-back"') == 1
+    assert "onClick={() => openPage(null)}" in app
+    assert "plugin-page-head" not in plugin
+    assert "ArrowLeftOutlined" not in plugin
+
+
+def test_mobile_sticky_settings_header_compresses_to_the_actions() -> None:
+    """A 140px sticky header consumes a sixth of a phone's screen.
+
+    The page title and explanation remain in normal flow; the pinned state is
+    the action row only, because the top bar already names the page.
+    """
+    polish = (STYLES / "16-polish.css").read_text(encoding="utf-8")
+    mobile = polish.split("@media (max-width: 720px)")[1][:2200]
+    sticky = mobile.split(".workspace-header.is-sticky {")[1]
+    assert ".workspace-header-description" in sticky
+    assert "display: none" in sticky
+    assert "flex-wrap: nowrap" in sticky
+
+
+
+def test_mobile_navigation_is_a_full_row_of_the_topbar() -> None:
+    """At 390px the five destinations were trapped in a 179px action group.
+
+    The mobile bar exposes .header-right's children into a two-row grid, and
+    the navigation occupies the whole second row with its Chinese labels.
+    """
+    shell = (STYLES / "15-shell.css").read_text(encoding="utf-8")
+    mobile = shell.split("@media (max-width: 720px)")[1]
+    assert "grid-template-columns: minmax(0, 1fr) auto" in mobile
+    assert ".header-right { display: contents; }" in mobile
+    assert "grid-column: 1 / -1;" in mobile
+    assert "grid-row: 2;" in mobile
+    assert ".workspace-nav button span { display: inline; }" in mobile

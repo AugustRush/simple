@@ -50,56 +50,8 @@
   margin-bottom: 16px;
 }
 
-/* Settings page hierarchy and button contrast. */
-.settings-page-head {
-  align-items: center !important;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--border);
-}
-/* Prefixing with `html[data-theme]` is not decoration: the theme rules above
- * pick the primary button's *text* colour per theme (near-black in dark, near
- * white in light) to suit a near-white/near-black `colorPrimary`, at a
- * specificity of `html[data-theme='dark'] .ant-btn-primary`. These two buttons
- * paint their own accent fill, so that text colour is wrong for them -- near
- * black on the accent is unreadable. Matching the specificity and landing
- * after it lets one white label serve both themes. */
-html[data-theme] .settings-save-button,
-html[data-theme] .settings-inline-save {
-  color: var(--accent-contrast) !important;
-  /* The app's one accent (see --accent in 01-theme-tokens.css) -- the same
-   * colour the user's own bubble, the send button and the brand mark carry.
-   * This used to be its own blue (#2563eb), chosen when the app had no colour
-   * at all; after the accent arrived it was the last saturated colour standing
-   * alone, which is exactly the dilution a one-accent palette exists to
-   * avoid. White on --accent measures 4.6:1 (dark) and 5.5:1 (light); the
-   * hover/active steps below darken from there. */
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-  border-color: transparent !important;
-  font-weight: 650;
-  box-shadow: 0 6px 14px rgba(108, 86, 240, 0.22);
-}
-html[data-theme] .settings-save-button:hover:not(:disabled),
-html[data-theme] .settings-inline-save:hover:not(:disabled) {
-  color: var(--accent-contrast) !important;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-  border-color: transparent !important;
-  filter: brightness(1.1);
-}
-/* The press is legible: brightness dips and the shadow shrinks, which is what
-   sells the movement -- the same third step the rest of the app uses. */
-html[data-theme] .settings-save-button:active:not(:disabled),
-html[data-theme] .settings-inline-save:active:not(:disabled) {
-  color: var(--accent-contrast) !important;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%) !important;
-  border-color: transparent !important;
-  filter: brightness(0.92);
-  box-shadow: 0 2px 6px rgba(108, 86, 240, 0.3);
-  transform: translateY(1px);
-}
-/* Disabled is the usual state of both buttons -- there is nothing to save most
- * of the time -- so it has to look like the state it is. Only the heading
- * button had this treatment: 已保存 kept the blue fill from the rule above and
- * sat next to a quiet input advertising an action that was not available. */
+/* Disabled settings actions stay quiet; the shared design system paints the
+ * enabled accent so there is one primary-action treatment. */
 .settings-save-button:disabled,
 .settings-inline-save:disabled {
   color: var(--text-muted) !important;
@@ -108,6 +60,7 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
   box-shadow: none;
   font-weight: 500;
 }
+
 /* One column. The page used to be a 980px two-column grid whose first row
  * was two half-empty cards, while the four-column model form below squeezed
  * into 220px columns. A full-width row gives the model form ~250px columns
@@ -147,18 +100,8 @@ html[data-theme] .settings-inline-save:active:not(:disabled) {
   .workspace-search {
     width: 100%;
   }
-  .plugins-view .page-head {
-    align-items: stretch;
-  }
   .skills-toolbar .workspace-search {
     flex-basis: auto;
-  }
-  .settings-page-head {
-    align-items: flex-start !important;
-  }
-  .settings-page-head > .ant-space {
-    width: 100%;
-    justify-content: space-between;
   }
   .settings-save-button {
     flex: 0 0 auto;

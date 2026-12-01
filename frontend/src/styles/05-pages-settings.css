@@ -1,39 +1,11 @@
 /* Page chrome for the secondary views, and the settings page. */
 
 /* Page views */
-.page-view {
-  height: 100%;
-  overflow-y: auto;
-  padding: 26px 28px 40px;
-}
 
-.page-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 22px;
-}
 
-.page-head h2 {
-  margin: 0;
-  font-size: 22px;
-  letter-spacing: -0.025em;
-}
 
-.page-head p {
-  margin: 6px 0 0;
-  color: var(--text-muted);
-  font-size: 13px;
-}
 
 /* The one line a page keeps once its title stops being repeated in the body. */
-.page-lead {
-  margin: 0 !important;
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.6;
-}
 
 .page-empty {
   margin-top: 80px;
@@ -647,16 +619,6 @@ html[data-theme='light'] .settings-json {
    settings.tsx). The bar needs its own ground: without a background the page
    text scrolls straight through it. A soft pill keeps it looking like a
    control bar whether it is floating or resting in the header. */
-.settings-affix { z-index: 6; }
-.settings-affix-bar {
-  display: inline-flex;
-  align-items: center;
-  padding: 6px 10px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  box-shadow: var(--shadow-soft);
-}
 
 /* 获取列表 in the label row: small and quiet, because it is an action on the
    field rather than a page action -- but visible, because typing model ids by

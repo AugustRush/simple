@@ -1,6 +1,7 @@
 /** The automation view. Rendered by the App container from its context object. */
 
 import type { AppCtx } from '../app/AppCtx'
+import { PageContainer, PageHeader } from '../components/PageContainer'
 import type { ScheduleInfo } from '../types'
 import { WorkflowGraph } from '../components/WorkflowGraph'
 import {
@@ -455,78 +456,71 @@ export function renderSchedules(ctx: AppCtx) {
 
   return (
     <div className="page-view schedules-view">
-      <div className="page-head schedule-page-head">
-        <div>
-          {/* The bar above already says 自动化; the row keeps only the two
-              facts that change -- whether the scheduler is up, and how old
-              this reading is. */}
-          <div className="schedule-title-row">
-            <span className={`scheduler-health ${schedulerHealth.status === 'online' ? 'online' : 'offline'}`}>
-              <i />{schedulerHealth.status === 'online' ? '调度器在线' : '调度器离线'}
-            </span>
-            <Tooltip
-              title={
-                schedulerRefreshedAt
-                  ? `最近一次同步：${formatDateTime(new Date(schedulerRefreshedAt).toISOString(), true)}`
-                  : '尚未取得状态'
-              }
-            >
-              <span className={`schedule-freshness ${schedulerStale ? 'stale' : 'live'}`}>
-                <i />{describeFreshness(schedulerStale, schedulerRefreshedAt, clock)}
-              </span>
-            </Tooltip>
-          </div>
-          <p>
-            {automationTab === 'attention'
-              ? '这些运行结束得不好，或者中间有该跑却没跑成的次数，还没有人看过。'
-              : automationKind === 'task'
-                ? '让 Agent 在指定时间执行，或等某个信号发生后接着执行。'
-                : automationKind === 'workflow'
-                  ? '把几个任务串成一条链：上一步完成后，下一步才运行。'
-                  : '一件事，一步还是多步。一步是一个任务；多步就是一条链，上一步完成后下一步才运行。'}
-          </p>
-        </div>
-        <Space>
-          <Tooltip title="刷新运行状态">
-            <Button
-              aria-label="刷新运行状态"
-              icon={<ReloadOutlined />}
-              onClick={() => {
-                // One refresh for the page: the lists behind each filter, and the
-                // unified list, all read the same facts.
-                void loadSchedules()
-                void loadWorkflows(true)
-                void loadAutomations()
-              }}
-            />
-          </Tooltip>
-          {automationTab === 'automation' && (
-            // Creating is a conversation, not a form. The page does not know what an
-            // automation should look like for this person; the agent does, and it can
-            // ask one question at a time instead of showing eleven fields and hoping.
-            // So this puts the first sentence in the box of the one conversation -- it
-            // used to start a *new* session, which left the real conversation behind.
-            <Tooltip title="在对话里说清楚要什么，agent 会把任务或流程建好">
+      <PageContainer>
+      <PageHeader
+        title="自动化"
+        description="让它按你指定的时间工作，或者在某个信号到来时接着做。"
+        actions={(
+          <Space>
+            <Tooltip title="刷新运行状态">
               <Button
-                type="primary"
-                icon={<MessageOutlined />}
-                onClick={() => void openConversation(NEW_AUTOMATION_SEED)}
-              >
-                对话新建
-              </Button>
+                aria-label="刷新运行状态"
+                icon={<ReloadOutlined />}
+                onClick={() => {
+                  // One refresh for the page: the lists behind each filter, and the
+                  // unified list, all read the same facts.
+                  void loadSchedules()
+                  void loadWorkflows(true)
+                  void loadAutomations()
+                }}
+              />
             </Tooltip>
-          )}
-          {/* Nothing to create from the attention list: it is a list of things
-              that already happened, and a "new" button here would suggest that
-              making another one is how you deal with these. */}
-          {automationTab === 'attention' && unseenFailures > 0 && (
-            <Tooltip title="把这些运行都标记为已查看">
-              <Button icon={<CheckOutlined />} onClick={() => clearScheduleAttention()}>
-                全部标记已读
-              </Button>
-            </Tooltip>
-          )}
-        </Space>
+            {automationTab === 'automation' && (
+              // Creating is a conversation, not a form. The page does not know what an
+              // automation should look like for this person; the agent does, and it can
+              // ask one question at a time instead of showing eleven fields and hoping.
+              // So this puts the first sentence in the box of the one conversation -- it
+              // used to start a *new* session, which left the real conversation behind.
+              <Tooltip title="在对话里说清楚要什么，agent 会把任务或流程建好">
+                <Button
+                  type="primary"
+                  icon={<MessageOutlined />}
+                  onClick={() => void openConversation(NEW_AUTOMATION_SEED)}
+                >
+                  对话新建
+                </Button>
+              </Tooltip>
+            )}
+            {automationTab === 'attention' && unseenFailures > 0 && (
+              <Tooltip title="把这些运行都标记为已查看">
+                <Button icon={<CheckOutlined />} onClick={() => clearScheduleAttention()}>
+                  全部标记已读
+                </Button>
+              </Tooltip>
+            )}
+          </Space>
+        )}
+      />
+      <div className="schedule-status-line">
+        <span className={`scheduler-health ${schedulerHealth.status === 'online' ? 'online' : 'offline'}`}>
+          <i />{schedulerHealth.status === 'online' ? '调度器在线' : '调度器离线'}
+        </span>
+        <Tooltip
+          title={
+            schedulerRefreshedAt
+              ? `最近一次同步：${formatDateTime(new Date(schedulerRefreshedAt).toISOString(), true)}`
+              : '尚未取得状态'
+          }
+        >
+          <span className={`schedule-freshness ${schedulerStale ? 'stale' : 'live'}`}>
+            <i />{describeFreshness(schedulerStale, schedulerRefreshedAt, clock)}
+          </span>
+        </Tooltip>
+        <span className="schedule-status-context">
+          {automationTab === 'attention'
+            ? '这些运行结束得不好，或者中间有该跑却没跑成的次数，还没有人看过。'
+            : '一步是一个任务；多步就是一条链，上一步完成后下一步才运行。'}
+        </span>
       </div>
       <div className="schedule-tabs" role="tablist" aria-label="自动化视图">
         {/* First, because the number on the navigation points here. Ordering it
@@ -1176,6 +1170,7 @@ export function renderSchedules(ctx: AppCtx) {
           })}
         </div>
       ))}
+      </PageContainer>
     </div>
   )
 }
